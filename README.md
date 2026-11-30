@@ -1,7 +1,7 @@
 # Liberland 12th Anniversary 2027
 
 Event website for the Liberland 12th Anniversary, planned for **9–12 April 2027** (provisional) at **Ark Village,
-Mirni Dunav 3, 25260 Apatin, Serbia**. Intended address: **https://anniversary.ll.land/**.
+Mirni Dunav 3, 25260 Apatin, Serbia**. Address: **https://anniversary.ll.land/**.
 
 - **Design:** "Liberland XII — a celebration on the Danube". The layout is light and warm and led by real photography: the
   2026 anniversary, the Liberland press kit and Ark Village's own pictures. The palette is ivory, spring green,
@@ -9,7 +9,7 @@ Mirni Dunav 3, 25260 Apatin, Serbia**. Intended address: **https://anniversary.l
   Archivo for reading. All styling is in `src/styles/anniversary.css` (breakpoints ≤1100px and ≤640px).
 - **Stack:** Vite + React 18 + TypeScript, prerendered to static HTML and hydrated. No forms, no analytics,
   no cookies, no third-party requests. Fonts are self-hosted.
-- **Home: https://anniversary.ll.land/.** It is mirrored from this folder by `liberland/anniversary`, like Christmas and Fasto. Until that domain is switched over, the site is served at liberlandlimited.com/anniversary/, which then redirects. See [DEPLOYMENT.md](DEPLOYMENT.md). Developer handoff for tickets and backend: [BACKEND.md](BACKEND.md).
+- **Home: https://anniversary.ll.land/.** This repository holds the site; `.github/workflows/deploy.yml` builds and publishes it on GitHub Pages on every push to `main`. liberlandlimited.com/anniversary/ only redirects here. See [DEPLOYMENT.md](DEPLOYMENT.md). Developer handoff for tickets and backend: [BACKEND.md](BACKEND.md).
 
 ## Page sequence
 
