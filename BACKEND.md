@@ -247,7 +247,7 @@ testing.
 
 ## 9. Contacts and files
 
-- Website code: `anniversary-2027/` in `liberland/site`.
+- Website code: this repository, `liberland/anniversary` (it used to be `anniversary-2027/` in `liberland/site`).
   - `README.md`: content editing.
   - `TICKETING.md`: ticketing details.
   - `DEPLOYMENT.md`: hosting and CSP.
