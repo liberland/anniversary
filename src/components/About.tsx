@@ -2,11 +2,22 @@ import flag from '../assets/flag-120.webp';
 import { event, photos } from '../data/anniversary';
 import { foundingLong } from '../lib/event';
 import { Figure } from './Photo';
+import { CountUp } from './CountUp';
+import { foundingYear } from '../lib/event';
 
 /** B · Twelve years of Liberland */
+const days = Math.round((Date.parse(event.dates.end) - Date.parse(event.dates.start)) / 864e5) + 1;
+
 export function About() {
   return (
     <section id="about" className="sec" aria-labelledby="about-title">
+      <div className="wrap">
+        <ul className="stats rv" aria-label="The anniversary in numbers">
+          <li><span className="stat-n"><CountUp to={event.number} /></span><span className="stat-l">years of Liberland</span></li>
+          <li><span className="stat-n"><CountUp to={days} /></span><span className="stat-l">days at {event.venue.name}</span></li>
+          <li><span className="stat-n"><CountUp to={foundingYear} from={foundingYear - 40} /></span><span className="stat-l">proclaimed on the Danube</span></li>
+        </ul>
+      </div>
       <div className="wrap about-grid">
         <Figure photo={photos.presidentGuests} className="rv" sizes="(max-width: 1100px) 100vw, 640px" />
         <div className="about-txt rv">

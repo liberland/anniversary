@@ -3,22 +3,24 @@
 Event website for the Liberland 12th Anniversary, planned for **9–12 April 2027** (provisional) at **Ark Village,
 Mirni Dunav 3, 25260 Apatin, Serbia**. Address: **https://anniversary.ll.land/**.
 
-- **Design:** "Liberland XII — a celebration on the Danube". Festive but formal, and led by real photography: the
-  2026 anniversary, the Liberland press kit and Ark Village's own pictures. A dark evergreen navigation and a
-  full-bleed Ark Village hero open the page; the palette is ivory, deep evergreen and gold foil (gradient) used for
-  hairline frames, rules under headings and the buttons, with dark evening bands for tickets, the gala and the invitation. Playfair Display is used for headings and
-  Archivo for reading. All styling is in `src/styles/anniversary.css` (breakpoints ≤1100px and ≤640px).
+- **Design:** "Liberland XII" in the national colours: rich black and flag gold (`#F1C823`, as on liberland.org),
+  with white reading sections. Playfair Display (bold) for headings and Archivo for reading. All styling is in
+  `src/styles/anniversary.css` (breakpoints ≤1100px and ≤640px).
+- **Motion:** a one-time gold confetti burst over the hero (`Confetti.tsx`), the Ark Village lodge in a gilded arch
+  with a slowly circling gold border and Ken Burns zoom, twinkling glints, a gold ticker (`Ticker.tsx`), numbers that
+  count up (`CountUp.tsx`), scroll reveals for text and photographs (`App.tsx`), a sparkling gala section and sheen on
+  the buttons. All of it is decorative and is switched off with `prefers-reduced-motion` or `site.motion: false`.
 - **Stack:** Vite + React 18 + TypeScript, prerendered to static HTML and hydrated. No forms, no analytics,
   no cookies, no third-party requests. Fonts are self-hosted.
 - **Home: https://anniversary.ll.land/.** This repository holds the site; `.github/workflows/deploy.yml` builds and publishes it on GitHub Pages on every push to `main`. liberlandlimited.com/anniversary/ only redirects here. See [DEPLOYMENT.md](DEPLOYMENT.md). Developer handoff for tickets and backend: [BACKEND.md](BACKEND.md).
 
 ## Page sequence
 
-1. **Hero:** a full-bleed aerial photograph of Ark Village (from ark.ll.land) under a deep evergreen veil, framed
-   by a thin gold border like an invitation. On the left are the shield, "Liberland / 12th Anniversary" (gold), the
-   tagline, the dates and venue, the provisional note and one call to action. On the right is the gold XII seal.
-2. **Twelve years of Liberland:** the founding on 13 April 2015 beside a photograph of the President with guests.
-3. **Join the Celebration (tickets):** a dark evergreen and gold band with the 2026 anniversary group photograph, with the dates and the ticket status. It shows "Tickets on sale soon" until the
+1. **Hero:** black and gold. On the left are the shield, "Liberland / 12th Anniversary" (gilded), the tagline,
+   the dates and venue, the provisional note and one call to action. On the right is the Ark Village main lodge
+   (ark.ll.land) in a gilded arch with the XII seal. Below it, a gold ticker repeats the key facts.
+2. **Twelve years of Liberland:** three count-up numbers (12 years, 4 days, 2015), then the founding on 13 April 2015 beside a photograph of the President with guests.
+3. **Join the Celebration (tickets):** a black and gold band with the 2026 anniversary group photograph, with the dates and the ticket status. It shows "Tickets on sale soon" until the
    Luma checkout is activated ([TICKETING.md](TICKETING.md)).
 4. **The celebration:** three editorial features:
    - ideas and conversation (talk with the flag),
