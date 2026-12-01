@@ -3,9 +3,10 @@
 Event website for the Liberland 12th Anniversary, planned for **9–12 April 2027** (provisional) at **Ark Village,
 Mirni Dunav 3, 25260 Apatin, Serbia**. Address: **https://anniversary.ll.land/**.
 
-- **Design:** "Liberland XII — a celebration on the Danube". The layout is light and warm and led by real photography: the
-  2026 anniversary, the Liberland press kit and Ark Village's own pictures. The palette is ivory, spring green,
-  evergreen and ceremonial gold, with an evening section for the gala. Playfair Display is used for headings and
+- **Design:** "Liberland XII — a celebration on the Danube". Festive but formal, and led by real photography: the
+  2026 anniversary, the Liberland press kit and Ark Village's own pictures. A dark evergreen navigation and a
+  full-bleed Ark Village hero open the page; the palette is ivory, deep evergreen and gold foil (gradient) used for
+  hairline frames, rules under headings and the buttons, with dark evening bands for tickets, the gala and the invitation. Playfair Display is used for headings and
   Archivo for reading. All styling is in `src/styles/anniversary.css` (breakpoints ≤1100px and ≤640px).
 - **Stack:** Vite + React 18 + TypeScript, prerendered to static HTML and hydrated. No forms, no analytics,
   no cookies, no third-party requests. Fonts are self-hosted.
@@ -13,11 +14,11 @@ Mirni Dunav 3, 25260 Apatin, Serbia**. Address: **https://anniversary.ll.land/**
 
 ## Page sequence
 
-1. **Hero:** a compact 43/57 composition. On the left are the shield, "Liberland / 12th Anniversary" (62px), the
-   tagline, the dates and venue, the provisional note and one call to action. On the right is the 2026 anniversary
-   group photograph with the small XII seal.
+1. **Hero:** a full-bleed aerial photograph of Ark Village (from ark.ll.land) under a deep evergreen veil, framed
+   by a thin gold border like an invitation. On the left are the shield, "Liberland / 12th Anniversary" (gold), the
+   tagline, the dates and venue, the provisional note and one call to action. On the right is the gold XII seal.
 2. **Twelve years of Liberland:** the founding on 13 April 2015 beside a photograph of the President with guests.
-3. **Join the Celebration (tickets):** a compact band with the dates and the ticket status. It shows "Tickets on sale soon" until the
+3. **Join the Celebration (tickets):** a dark evergreen and gold band with the 2026 anniversary group photograph, with the dates and the ticket status. It shows "Tickets on sale soon" until the
    Luma checkout is activated ([TICKETING.md](TICKETING.md)).
 4. **The celebration:** three editorial features:
    - ideas and conversation (talk with the flag),
@@ -58,7 +59,7 @@ the build refuses any change to it.
 
 ## Photographs
 
-All 19 photographs are real, local and credited. Sources and reuse status are in [ASSETS.md](ASSETS.md).
+All 20 photographs are real, local and credited. Sources and reuse status are in [ASSETS.md](ASSETS.md).
 
 - **No placeholder state.** A photo component renders nothing when its photo is not cleared, and its section
   recomposes around the photos that remain.

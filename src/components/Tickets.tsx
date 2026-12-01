@@ -1,7 +1,8 @@
 import { formatPrice, ticketing, ticketsEnded, ticketsLive } from '../config/ticketing';
-import { event } from '../data/anniversary';
+import { event, photos } from '../data/anniversary';
 import { dateRange, datesConfirmed, mailto } from '../lib/event';
 import { useLumaCheckout } from '../lib/luma';
+import { Figure } from './Photo';
 import { Arrow, NewTab, Pill } from './Tag';
 import { TicketButton } from './TicketButton';
 
@@ -19,7 +20,9 @@ export function Tickets() {
     <section id="tickets" className="tix-sec" aria-labelledby="tix-title">
       <div className="wrap">
         <div className="band rv">
+          <Figure photo={photos.group2026} className="band-ph" sizes="(max-width: 1100px) 100vw, 420px" />
           <div className="band-l">
+            <p className="eyebrow">Twelve years · {event.venue.name}</p>
             <h2 id="tix-title" className="h2">Join the Celebration</h2>
             <p className="band-sub">Celebrate twelve years of Liberland at {event.venue.name} on the Danube.</p>
             <p className="band-when">
@@ -48,7 +51,7 @@ export function Tickets() {
                   </ul>
                 )}
                 <div className="band-cta">
-                  <TicketButton className="btn btn-primary">Get tickets <Arrow /></TicketButton>
+                  <TicketButton className="btn btn-gold">Get tickets <Arrow /></TicketButton>
                   <a className="tlink" href={t.eventUrl!} target="_blank" rel="noopener">Open on Luma (Apple Pay) <Arrow c="↗" /><NewTab /></a>
                 </div>
                 {s === 'failed' && <p className="band-note" role="status">The embedded checkout could not load here, so the buttons open the event on Luma.</p>}
