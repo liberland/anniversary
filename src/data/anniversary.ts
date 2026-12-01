@@ -269,7 +269,7 @@ const f = (file: string, width: number, height: number, widths: number[], rest: 
 
 export const photos = {
   /* 11th anniversary, April 2026 — Liberland's own report of the Order of Merit ceremony */
-  heroGroup: f('a26-group', 900, 600, [600, 900], { focus: '50% 45%', alt: 'Liberlanders gathered outdoors with the Liberland flag, two men shaking hands in front', caption: 'Liberlanders at the 11th anniversary, April 2026', credit: A26, source: FORUM }),
+  group2026: f('a26-group', 900, 600, [600, 900], { focus: '50% 45%', alt: 'Liberlanders gathered outdoors with the Liberland flag, two men shaking hands in front', caption: 'Liberlanders at the 11th anniversary, April 2026', credit: A26, source: FORUM }),
   presidentGuests: f('a26-honoured', 900, 600, [600, 900], { focus: '50% 35%', alt: 'President Vít Jedlička with two guests in front of the 11th anniversary backdrop', caption: 'President Vít Jedlička with guests, April 2026', credit: A26, source: FORUM }),
   awards: f('a26-awards', 600, 900, [400, 600], { focus: '50% 40%', alt: 'An award presented at a podium marked 11 Liberland Anniversary, beside the stone fireplace at Ark Village', caption: 'Order of Merit presentation at Ark Village, April 2026', credit: A26, source: FORUM }),
   formal: f('a26-formal', 400, 600, [400], { focus: '50% 30%', alt: 'Three guests at the 11th anniversary ceremony, one speaking into a microphone', caption: 'Guests at the ceremony', credit: A26, source: FORUM }),
@@ -282,6 +282,7 @@ export const photos = {
   lounge: f('ark-lounge', 2000, 1125, [800, 1400, 2000], { focus: '50% 55%', alt: 'The timber-framed lounge at Ark Village, with sofas and tall windows onto the trees', caption: 'The lounge in the main building', credit: PRESS, source: `${DOCS}IMG_3897.jpeg` }),
   lawn: f('ark-lawn', 2000, 1125, [800, 1400, 2000], { focus: '50% 50%', alt: 'The event lawn at Ark Village among tall trees, a dome and a white festival canopy behind', caption: 'The event lawn', credit: PRESS, source: `${DOCS}IMG_3902.jpeg` }),
   /* Ark Village's own photographs */
+  aerial: f('ark-aerial', 1576, 887, [800, 1200, 1576], { focus: '50% 50%', alt: 'Aerial view of Ark Village on the Danube backwater: the lodge, lawns and a white dome among the trees beside the water', caption: 'Ark Village from the air, on the Danube near Apatin', credit: ARK, source: 'https://ark.ll.land/' }),
   danube: f('danube-boat', 1280, 720, [800, 1280], { focus: '50% 50%', alt: 'Aerial view of a boat on the river with the Liberland flag spread on its deck', caption: 'On the water, from Ark Village', credit: ARK, source: 'https://ark.ll.land/hero-poster.webp' }),
   lodge: f('ark-lodge-dusk', 2048, 878, [800, 1400, 2048], { focus: '50% 60%', alt: 'The timber main lodge of Ark Village lit up at dusk', caption: 'The main lodge at dusk', credit: ARK, source: 'https://ark.ll.land/gallery' }),
   aFrames: f('ark-a-frames', 2000, 857, [800, 1400, 2000], { focus: '35% 60%', alt: 'A row of wooden A-frame cabins among trees', caption: 'A-frame cabins', credit: ARK, source: 'https://ark.ll.land/gallery' }),

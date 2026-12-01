@@ -12,7 +12,7 @@ anniversary site. The status column records what is documented beyond that instr
 
 | File (`public/images/`) | Section | Depicts (verified by inspection) | Source URL | Reuse status |
 | --- | --- | --- | --- | --- |
-| `a26-group-*` | Hero | Liberlanders with the Liberland flag. President Vít Jedlička shakes hands in front. | https://liberland-forum-uploads.s3.dualstack.eu-central-1.amazonaws.com/original/1X/a664c7743311d06a3c20b376ae6129015573d642.jpeg | Liberland's official 11th-anniversary report ([forum](https://forum.liberland.org/t/liberland-honors-its-brightest-stars-with-the-order-of-merit-at-its-11th-anniversary/1411)). Directed by organisers |
+| `a26-group-*` | Tickets band ("Join the Celebration") | Liberlanders with the Liberland flag. President Vít Jedlička shakes hands in front. | https://liberland-forum-uploads.s3.dualstack.eu-central-1.amazonaws.com/original/1X/a664c7743311d06a3c20b376ae6129015573d642.jpeg | Liberland's official 11th-anniversary report ([forum](https://forum.liberland.org/t/liberland-honors-its-brightest-stars-with-the-order-of-merit-at-its-11th-anniversary/1411)). Directed by organisers |
 | `a26-honoured-*` | Twelve years | President Vít Jedlička with two guests, 11th-anniversary backdrop | …/4c246496562745a25dc3143da8e354028099d0f0.jpeg | Same |
 | `a26-speaker-*` | People ("Last year's anniversary") | Panellist with microphone in an armchair | …/45bea2c5fa8f4ef42d4953a3cab403f2a053dec3.jpeg | Same |
 | `a26-recipient-*` | People | Guest holding up a medal | …/18601085627985a864d2c8e07addf695ea482d57.jpeg | Same |
@@ -26,6 +26,7 @@ anniversary site. The status column records what is documented beyond that instr
 | `danube-boat-*` | Celebration ("The Danube") | Aerial view of a boat with the Liberland flag on deck | https://ark.ll.land/hero-poster.webp | Ark Village website ("© Ark Village"). Directed by organisers; **written confirmation from the Ark Village operators recommended** |
 | `ark-lodge-dusk-*` | Ark Village | Timber main lodge lit at dusk | https://ark.ll.land/api/images/d434dd57-8bcb-4812-918c-1b7df3d7b5a1 (gallery) | Same as above |
 | `ark-a-frames-*` | Ark Village | Row of A-frame cabins | https://ark.ll.land/api/images/e2d15220-e0ae-4b22-b6ee-e25d5061302c | Same as above |
+| `ark-aerial-*` | Hero (full-bleed background) | Aerial view of Ark Village: lodge, lawns, dome and the Danube backwater | https://ark.ll.land/api/images/1937cbe1-6dc1-4508-be44-f5ae7135131b (ark.ll.land home page) | Same as above |
 | `ark-flag-beach-*` | Registration / invitation | Visitors with the Liberland flag on the riverbank beach, houseboat behind | https://ark.ll.land/api/images/649e5d97-0598-4d39-a576-05dc75243f49 | Same as above |
 | `ark-boardwalk-*` | Ark Village | Curving boardwalk to the floating barrel sauna | Project Google Drive, `ark.jpg` (id `17SV5VN86VKr123abTeIKtYwO1TnwLXDY`, owner vanyaremporium@gmail.com, July 2023) | Project archive. To rebuild, place it at `scripts/.cache/drive-ark.jpg` |
 | `vit-jedlicka-*` | People | Official portrait | https://raw.githubusercontent.com/liberland/docs/master/media/vit-jedlicka.png | Official Liberland media repository |

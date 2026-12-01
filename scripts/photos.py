@@ -51,6 +51,7 @@ PHOTOS = {
     "ark-lodge-dusk":  {"url": ARK + "d434dd57-8bcb-4812-918c-1b7df3d7b5a1", "widths": [800, 1400, 2048]},
     "ark-a-frames":    {"url": ARK + "e2d15220-e0ae-4b22-b6ee-e25d5061302c", "widths": [800, 1400, 2000]},
     "ark-flag-beach":  {"url": ARK + "649e5d97-0598-4d39-a576-05dc75243f49", "widths": [800, 1600]},
+    "ark-aerial":      {"url": ARK + "1937cbe1-6dc1-4508-be44-f5ae7135131b", "widths": [800, 1200, 1576]},
     # --- Project Google Drive, file "ark.jpg" (id 17SV5VN86VKr123abTeIKtYwO1TnwLXDY) ---
     "ark-boardwalk":   {"url": LOCAL + "drive-ark.jpg", "widths": [800, 1600]},
     # --- Portraits (round crops) ---

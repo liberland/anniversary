@@ -2,17 +2,22 @@ import shield from '../assets/shield-160.webp';
 import { photos, site } from '../data/anniversary';
 import { dateRange, datesConfirmed, foundingLong } from '../lib/event';
 import { event } from '../data/anniversary';
-import { Figure } from './Photo';
+import { Img } from './Photo';
 import { Seal } from './Seal';
 import { Arrow } from './Tag';
 import { TicketButton } from './TicketButton';
 import { ticketing, ticketsLive } from '../config/ticketing';
 
-/** A · Photographic hero — a compact 43/57 editorial composition. */
+/** A · Full-bleed hero over Ark Village, framed like an invitation, with the gold XII seal. */
 export function Hero() {
   return (
     <section className="hero" aria-labelledby="hero-title">
-      <div className="wrap hero-grid">
+      <figure className="hero-bg">
+        <Img photo={photos.aerial} className="hero-photo" sizes="100vw" eager />
+        {photos.aerial.caption && <figcaption>{photos.aerial.caption}</figcaption>}
+      </figure>
+      <div className="hero-veil" aria-hidden="true" />
+      <div className="wrap hero-in">
         <div className="hero-text">
           <div className="hero-mark">
             <img src={shield} width="38" height="53" alt="" />
@@ -36,15 +41,13 @@ export function Hero() {
               </>
             ) : (
               <>
-                <a className="btn btn-primary" href="#experience">Explore the celebration <Arrow /></a>
+                <a className="btn btn-gold" href="#experience">Explore the celebration <Arrow /></a>
                 <a className="tlink" href="#tickets">Tickets · {ticketing.soon.title.replace(/^Tickets /, '')}</a>
               </>
             )}
           </div>
         </div>
-        <Figure photo={photos.heroGroup} className="hero-fig" sizes="(max-width: 1100px) 100vw, 700px" eager>
-          <Seal />
-        </Figure>
+        <Seal className="seal seal-hero" />
       </div>
     </section>
   );
