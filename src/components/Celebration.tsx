@@ -16,6 +16,7 @@ export function Celebration() {
           </p>
         </div>
 
+        <div className="xp-pair">
         <article className="feature rv">
           <Figure photo={photos.conference} sizes="(max-width: 1100px) 100vw, 720px" />
           <div>
@@ -41,6 +42,8 @@ export function Celebration() {
             <p className="quote">Citizens, supporters and the genuinely curious, from many countries, in one place.</p>
           </div>
         </article>
+
+        </div>
 
         <article className="cine rv">
           <Figure photo={photos.danube} sizes="(max-width: 1240px) 100vw, 1240px" />
