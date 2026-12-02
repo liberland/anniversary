@@ -31,8 +31,8 @@ await page.addStyleTag({
   .og{width:1200px;height:630px;display:grid;grid-template-columns:520px 1fr;gap:0;align-items:center;background:var(--night);color:var(--ivory)}
   .og .eyebrow{color:var(--gold-soft)}
   .og-txt{padding:0 40px 0 72px}
-  .og-t{font-family:var(--f-display);font-size:84px;line-height:1;margin-top:18px}
-  .og-12{font-family:var(--f-display);font-style:italic;font-size:42px;color:var(--gold-soft);margin-top:8px}
+  .og-t{font-family:var(--f-display);font-weight:800;letter-spacing:-.045em;font-size:84px;line-height:1;margin-top:18px}
+  .og-12{font-family:var(--f-display);font-weight:300;letter-spacing:-.03em;font-size:44px;color:var(--gold-soft);margin-top:8px}
   .og-d{font-size:30px;font-weight:600;margin-top:36px}
   .og-v{font-size:19px;color:rgba(252,250,244,.75);margin-top:8px}
   .og-ph{position:relative;height:630px}

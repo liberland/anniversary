@@ -4,7 +4,8 @@ Event website for the Liberland 12th Anniversary, planned for **9–12 April 202
 Mirni Dunav 3, 25260 Apatin, Serbia**. Address: **https://anniversary.ll.land/**.
 
 - **Design:** "Liberland XII" in the national colours: rich black and flag gold (`#F1C823`, as on liberland.org),
-  with white reading sections. Playfair Display (bold) for headings and Archivo for reading. All styling is in
+  with white reading sections. One screen typeface throughout: Plus Jakarta Sans (variable, self-hosted), the same as
+  ark.ll.land. All styling is in
   `src/styles/anniversary.css` (breakpoints ≤1100px and ≤640px).
 - **Motion:** a one-time gold confetti burst over the hero (`Confetti.tsx`), the Ark Village lodge in a gilded arch
   with a slowly circling gold border and Ken Burns zoom, twinkling glints, a gold ticker (`Ticker.tsx`), numbers that
@@ -20,7 +21,7 @@ Mirni Dunav 3, 25260 Apatin, Serbia**. Address: **https://anniversary.ll.land/**
    the dates and venue, the provisional note and one call to action. On the right is the Ark Village main lodge
    (ark.ll.land) in a gilded arch with the XII seal. Below it, a gold ticker repeats the key facts.
 2. **Twelve years of Liberland:** three count-up numbers (12 years, 4 days, 2015), then the founding on 13 April 2015 beside a photograph of the President with guests.
-3. **Join the Celebration (tickets):** a black and gold band with the 2026 anniversary group photograph, with the dates and the ticket status. It shows "Tickets on sale soon" until the
+3. **Join the Celebration (tickets):** a black and gold band with the dates and the ticket status. It shows "Tickets on sale soon" until the
    Luma checkout is activated ([TICKETING.md](TICKETING.md)).
 4. **The celebration:** three editorial features:
    - ideas and conversation (talk with the flag),
@@ -61,7 +62,7 @@ the build refuses any change to it.
 
 ## Photographs
 
-All 20 photographs are real, local and credited. Sources and reuse status are in [ASSETS.md](ASSETS.md).
+All 19 photographs are real, local and credited. Sources and reuse status are in [ASSETS.md](ASSETS.md).
 
 - **No placeholder state.** A photo component renders nothing when its photo is not cleared, and its section
   recomposes around the photos that remain.
