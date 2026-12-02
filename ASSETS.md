@@ -12,7 +12,6 @@ anniversary site. The status column records what is documented beyond that instr
 
 | File (`public/images/`) | Section | Depicts (verified by inspection) | Source URL | Reuse status |
 | --- | --- | --- | --- | --- |
-| `a26-group-*` | Tickets band ("Join the Celebration") | Liberlanders with the Liberland flag. President Vít Jedlička shakes hands in front. | https://liberland-forum-uploads.s3.dualstack.eu-central-1.amazonaws.com/original/1X/a664c7743311d06a3c20b376ae6129015573d642.jpeg | Liberland's official 11th-anniversary report ([forum](https://forum.liberland.org/t/liberland-honors-its-brightest-stars-with-the-order-of-merit-at-its-11th-anniversary/1411)). Directed by organisers |
 | `a26-honoured-*` | Twelve years | President Vít Jedlička with two guests, 11th-anniversary backdrop | …/4c246496562745a25dc3143da8e354028099d0f0.jpeg | Same |
 | `a26-speaker-*` | People ("Last year's anniversary") | Panellist with microphone in an armchair | …/45bea2c5fa8f4ef42d4953a3cab403f2a053dec3.jpeg | Same |
 | `a26-recipient-*` | People | Guest holding up a medal | …/18601085627985a864d2c8e07addf695ea482d57.jpeg | Same |
@@ -46,12 +45,13 @@ press-kit IMG_3898.
 | `src/assets/badge-280.webp` | [Badge_LL.png](https://raw.githubusercontent.com/liberland/docs/master/media/Badge_LL.png) | History section |
 | XII seal (inline SVG, `Seal.tsx`) | Original decorative device with the official shield | Not a state emblem |
 | `public/og-image.jpg` | `scripts/og-image.mjs` (hero photograph + seal) | |
-| Fonts: Playfair Display, Archivo | @fontsource / Google Fonts files | SIL Open Font License 1.1 |
+| Font: Plus Jakarta Sans (variable, latin + latin-ext) | @fontsource-variable/plus-jakarta-sans 5.2.8 files, copied to `src/assets/fonts/` | SIL Open Font License 1.1 |
 
 ## Considered and not used
 
 | Source | Why |
 | --- | --- |
+| 11th-anniversary group photo (`a26-group`, forum report a664c774….jpeg) | Removed at the organisers' request (December 2026): people on roller skates in a skate park did not suit the page |
 | Press kit IMG_3898 (empty fireplace room), IMG_3900 (wooded yard), IMG_3899 (room mid-setup), IMG_4029 (bar) | Documentary shots, weaker than the alternatives. The fireplace appears in the awards photo |
 | ark.ll.land paddleboard and other gallery photos | Not needed. Every role is filled without repeats |
 | Airbnb listing photos | Not licensed for reuse |

@@ -1,8 +1,7 @@
 import { formatPrice, ticketing, ticketsEnded, ticketsLive } from '../config/ticketing';
-import { event, photos } from '../data/anniversary';
+import { event } from '../data/anniversary';
 import { dateRange, datesConfirmed, mailto } from '../lib/event';
 import { useLumaCheckout } from '../lib/luma';
-import { Figure } from './Photo';
 import { Arrow, NewTab, Pill } from './Tag';
 import { TicketButton } from './TicketButton';
 
@@ -20,7 +19,6 @@ export function Tickets() {
     <section id="tickets" className="tix-sec" aria-labelledby="tix-title">
       <div className="wrap">
         <div className="band rv">
-          <Figure photo={photos.group2026} className="band-ph" sizes="(max-width: 1100px) 100vw, 420px" />
           <div className="band-l">
             <p className="eyebrow">Twelve years · {event.venue.name}</p>
             <h2 id="tix-title" className="h2">Join the Celebration</h2>

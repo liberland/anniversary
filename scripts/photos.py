@@ -34,7 +34,6 @@ LOCAL = "local:"
 # name → source. crop = (left, top, width, height) in source pixels, applied before resizing.
 PHOTOS = {
     # --- 11th anniversary, April 2026 (Liberland forum report on the Order of Merit ceremony) ---
-    "a26-group":     {"url": FORUM + "a664c7743311d06a3c20b376ae6129015573d642.jpeg", "widths": [600, 900]},
     "a26-honoured":  {"url": FORUM + "4c246496562745a25dc3143da8e354028099d0f0.jpeg", "widths": [600, 900]},
     "a26-awards":    {"url": FORUM + "af091dad5c8ac00fa0855b6191fe7f605c3600cc.jpeg", "widths": [400, 600]},
     "a26-formal":    {"url": FORUM + "dba98d36ba9248f3e1fe714fc0cd9ad24125dac3.jpeg", "widths": [400]},

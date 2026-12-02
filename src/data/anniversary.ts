@@ -269,7 +269,6 @@ const f = (file: string, width: number, height: number, widths: number[], rest: 
 
 export const photos = {
   /* 11th anniversary, April 2026 — Liberland's own report of the Order of Merit ceremony */
-  group2026: f('a26-group', 900, 600, [600, 900], { focus: '50% 45%', alt: 'Liberlanders gathered outdoors with the Liberland flag, two men shaking hands in front', caption: 'Liberlanders at the 11th anniversary, April 2026', credit: A26, source: FORUM }),
   presidentGuests: f('a26-honoured', 900, 600, [600, 900], { focus: '50% 35%', alt: 'President Vít Jedlička with two guests in front of the 11th anniversary backdrop', caption: 'President Vít Jedlička with guests, April 2026', credit: A26, source: FORUM }),
   awards: f('a26-awards', 600, 900, [400, 600], { focus: '50% 40%', alt: 'An award presented at a podium marked 11 Liberland Anniversary, beside the stone fireplace at Ark Village', caption: 'Order of Merit presentation at Ark Village, April 2026', credit: A26, source: FORUM }),
   formal: f('a26-formal', 400, 600, [400], { focus: '50% 30%', alt: 'Three guests at the 11th anniversary ceremony, one speaking into a microphone', caption: 'Guests at the ceremony', credit: A26, source: FORUM }),
