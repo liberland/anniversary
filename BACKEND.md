@@ -34,7 +34,7 @@ the optional service (§5) only for things Luma cannot do on its own.
 | Ticket UI | Done. One `TicketButton` component is used in the nav, hero, ticket band, mobile header, mobile sticky bar and final invitation, plus per-ticket "Select" buttons |
 | Ticket config | `src/config/ticketing.ts`: provider, status, event URL/ID, ticket types, seller, policy URLs and six approval flags. The build **refuses** a half-configured live state and the 2026 event |
 | Checkout | Luma's official embed (`https://embed.lu.ma/checkout-button.js`). It falls back to a direct Luma link if blocked, and a direct link is always shown for Apple Pay. See `TICKETING.md` |
-| Tests | `npm test` (160 checks, current "coming soon" state). `npm run test:tickets` (38 checks, live state with a **fake** fixture event and Luma's real script, checkout stubbed) |
+| Tests | `npm test` (162 checks, current "coming soon" state). `npm run test:tickets` (38 checks, live state with a **fake** fixture event and Luma's real script, checkout stubbed) |
 | Backend | **None.** Not needed for Option A |
 
 ## 2. What the 2026 anniversary did (for reference — do not copy blindly)
