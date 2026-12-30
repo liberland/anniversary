@@ -12,6 +12,7 @@
     "build:reference": "VITE_REFERENCE_IMAGES=1 npm run build",
     "preview": "vite preview",
     "test": "node tests/site.test.mjs",
+    "test:unit": "node --test unit-tests/*.test.mjs",
     "test:tickets": "TICKETING_FIXTURE=1 npm run build && node tests/tickets.test.mjs; status=$?; npm run build > /dev/null; exit $status"
   },
   "dependencies": {

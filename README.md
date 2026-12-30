@@ -151,6 +151,9 @@ npm run dev            # http://localhost:5173/
 npm run build          # typecheck + validate data + build + prerender → dist/
 ```
 ```bash
+npm run test:unit      # unit tests, about a second, no build and no browser needed
+```
+```bash
 npm test               # end-to-end checks against dist/ (Playwright + Chromium)
 ```
 ```bash
@@ -162,6 +165,39 @@ npm test -- --shots    # also writes full-page screenshots (375/768/1440) to tes
 ```bash
 node scripts/og-image.mjs   # regenerate public/og-image.jpg after changing dates (then build again)
 ```
+
+## Tests
+
+There are three sets. The first one is quick enough to run after every change, the other two before publishing something
+bigger.
+
+| Command | What it uses | What it is for |
+| --- | --- | --- |
+| `npm run test:unit` | the source files, in Node | The rules: dates, checks of the data, when tickets may be sold, what is shown in which situation |
+| `npm test` | the finished `dist/`, in a browser | What visitors see and do: layout, keyboard, menu, motion |
+| `npm run test:tickets` | a build with an invented event, in a browser | Buying tickets through Luma |
+
+GitHub runs the unit tests and the type check on every pull request and every push to `main`
+(`.github/workflows/test.yml`). A failed test does not stop the deployment, which is a separate workflow.
+
+### Unit tests
+
+| File | What it checks |
+| --- | --- |
+| `unit-tests/dates.test.mjs` | Dates and ranges as text, weekdays, Roman numerals, wording that changes when the dates are confirmed |
+| `unit-tests/validate.test.mjs` | Each mistake in the data gives its own message, and the data in the repository has none |
+| `unit-tests/ticketing.test.mjs` | Tickets are sold only with every approval, policy and a Luma event that is not the one of 2026. Prices |
+| `unit-tests/head.test.mjs` | Search engines and link previews: no event with provisional dates, no speaker who has not confirmed, safe characters |
+| `unit-tests/page.test.mjs` | The page before the sale, during it, sold out, confirmed and without photographs. Links, ids, programme, people, photo credits |
+
+`unit-tests/load-site.mjs` is the helper that loads the site with changed data; its header shows how to use it. Each test
+sets the facts it depends on, so **editing `anniversary.ts` or `ticketing.ts` does not break the tests**, unless the new
+data is wrong.
+
+**Not covered by the unit tests:** clicking, scrolling, motion and Luma's script (the browser tests do that), how the page
+looks, `scripts/photos.py` and `scripts/og-image.mjs`, and whether the facts are true.
+
+### Browser tests
 
 `npm test` checks the following:
 - **Layout:** no horizontal overflow from 320 to 2560 px, the hero title fits, and controls are large enough.
