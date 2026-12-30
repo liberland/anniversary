@@ -1,20 +1,92 @@
-import { formatPrice, ticketing, ticketsEnded, ticketsLive } from '../config/ticketing';
+import { formatPrice, ticketing, ticketsEnded, ticketsLive, type TicketType } from '../config/ticketing';
 import { event } from '../data/anniversary';
 import { dateRange, datesConfirmed, mailto } from '../lib/event';
 import { useLumaCheckout } from '../lib/luma';
 import { Arrow, NewTab, Pill } from './Tag';
 import { TicketButton } from './TicketButton';
 
-/** Join the Celebration — a compact ticket band. Prices and ticket types come only from src/config/ticketing.ts. */
-export function Tickets() {
-  const t = ticketing;
-  const s = useLumaCheckout(ticketsLive && t.checkoutMode === 'embedded');
-  const legal = [
-    t.termsUrl && { href: t.termsUrl, label: 'Terms' },
-    t.refundPolicyUrl && { href: t.refundPolicyUrl, label: 'Refunds' },
-    t.privacyPolicyUrl && { href: t.privacyPolicyUrl, label: 'Privacy' },
-  ].filter(Boolean) as { href: string; label: string }[];
+/** One ticket type: name, what it includes, price and its own button. */
+function TicketRow({ type }: { type: TicketType }) {
+  const details = [...type.includes, type.conditions, type.availability].filter(Boolean);
+  return (
+    <li className="tix-row">
+      <div>
+        <h3 className="tix-name">{type.name}</h3>
+        {details.length > 0 && <p className="tix-inc">{details.join(' · ')}</p>}
+      </div>
+      <p className="tix-price">{formatPrice(type.price)}</p>
+      <TicketButton className="btn btn-line btn-sm" ticketTypeId={type.id} label={`Select ${type.name}`}>Select</TicketButton>
+    </li>
+  );
+}
 
+/** Tickets are on sale: the types (if listed), the button, and who sells them. */
+function OnSale() {
+  const checkout = useLumaCheckout(ticketing.checkoutMode === 'embedded');
+  return (
+    <>
+      {ticketing.ticketTypes.length > 0 && (
+        <ul className="tix" aria-label="Ticket types">
+          {ticketing.ticketTypes.map((type) => <TicketRow key={type.id} type={type} />)}
+        </ul>
+      )}
+      <div className="band-cta">
+        <TicketButton className="btn btn-gold">Get tickets <Arrow /></TicketButton>
+        {/* Apple Pay does not work inside the embedded checkout, only on Luma's own page. */}
+        <a className="tlink" href={ticketing.eventUrl!} target="_blank" rel="noopener">Open on Luma (Apple Pay) <Arrow c="↗" /><NewTab /></a>
+      </div>
+      {checkout === 'failed' && <p className="band-note" role="status">The embedded checkout could not load here, so the buttons open the event on Luma.</p>}
+      <p className="band-note">
+        Sold by {ticketing.sellerLegalName}. Payment is handled securely by Luma and Stripe; this website never sees your card
+        details.
+      </p>
+    </>
+  );
+}
+
+/** Sold out or closed: what happened, and a link to the event page. */
+function SalesEnded() {
+  const soldOut = ticketing.status === 'soldOut';
+  return (
+    <>
+      <p className="band-state">{soldOut ? 'Sold out' : 'Ticket sales have closed'}</p>
+      <div className="band-cta">
+        <a className="btn btn-line" href={ticketing.eventUrl!} target="_blank" rel="noopener">{soldOut ? 'Join the waitlist' : 'Event page'} <Arrow c="↗" /><NewTab /></a>
+      </div>
+    </>
+  );
+}
+
+/** Not on sale yet. No prices and no date, because none is confirmed. */
+function OnSaleSoon() {
+  return (
+    <>
+      <p className="band-state">{ticketing.soon.title}</p>
+      <p className="band-text">{ticketing.soon.text}</p>
+      <div className="band-cta">
+        <a className="btn btn-line" href={mailto(`${event.name} ${event.year} — tickets`)}>Ask the organisers</a>
+      </div>
+    </>
+  );
+}
+
+/** Links to the seller's conditions. Those without an address are left out. */
+function PolicyLinks() {
+  const policies = [
+    { label: 'Terms', href: ticketing.termsUrl },
+    { label: 'Refunds', href: ticketing.refundPolicyUrl },
+    { label: 'Privacy', href: ticketing.privacyPolicyUrl },
+  ].filter((policy) => policy.href);
+  if (!policies.length) return null;
+  return (
+    <p className="band-legal">
+      {policies.map(({ label, href }) => <a key={href} href={href!} target="_blank" rel="noopener">{label}<NewTab /></a>)}
+    </p>
+  );
+}
+
+/** 3 · Join the Celebration — a compact ticket band. Prices and ticket types come only from src/config/ticketing.ts. */
+export function Tickets() {
   return (
     <section id="tickets" className="tix-sec" aria-labelledby="tix-title">
       <div className="wrap">
@@ -30,55 +102,8 @@ export function Tickets() {
           </div>
 
           <div className="band-r">
-            {ticketsLive ? (
-              <>
-                {t.ticketTypes.length > 0 && (
-                  <ul className="tix" aria-label="Ticket types">
-                    {t.ticketTypes.map((tt) => (
-                      <li key={tt.id} className="tix-row">
-                        <div>
-                          <h3 className="tix-name">{tt.name}</h3>
-                          {(tt.includes.length > 0 || tt.conditions || tt.availability) && (
-                            <p className="tix-inc">{[...tt.includes, tt.conditions, tt.availability].filter(Boolean).join(' · ')}</p>
-                          )}
-                        </div>
-                        <p className="tix-price">{formatPrice(tt.price)}</p>
-                        <TicketButton className="btn btn-line btn-sm" ticketTypeId={tt.id} label={`Select ${tt.name}`}>Select</TicketButton>
-                      </li>
-                    ))}
-                  </ul>
-                )}
-                <div className="band-cta">
-                  <TicketButton className="btn btn-gold">Get tickets <Arrow /></TicketButton>
-                  <a className="tlink" href={t.eventUrl!} target="_blank" rel="noopener">Open on Luma (Apple Pay) <Arrow c="↗" /><NewTab /></a>
-                </div>
-                {s === 'failed' && <p className="band-note" role="status">The embedded checkout could not load here, so the buttons open the event on Luma.</p>}
-                <p className="band-note">
-                  Sold by {t.sellerLegalName}. Payment is handled securely by Luma and Stripe; this website never sees your card
-                  details.
-                </p>
-              </>
-            ) : ticketsEnded ? (
-              <>
-                <p className="band-state">{t.status === 'soldOut' ? 'Sold out' : 'Ticket sales have closed'}</p>
-                <div className="band-cta">
-                  <a className="btn btn-line" href={t.eventUrl!} target="_blank" rel="noopener">{t.status === 'soldOut' ? 'Join the waitlist' : 'Event page'} <Arrow c="↗" /><NewTab /></a>
-                </div>
-              </>
-            ) : (
-              <>
-                <p className="band-state">{t.soon.title}</p>
-                <p className="band-text">{t.soon.text}</p>
-                <div className="band-cta">
-                  <a className="btn btn-line" href={mailto(`${event.name} ${event.year} — tickets`)}>Ask the organisers</a>
-                </div>
-              </>
-            )}
-            {legal.length > 0 && (
-              <p className="band-legal">
-                {legal.map((l) => <a key={l.href} href={l.href} target="_blank" rel="noopener">{l.label}<NewTab /></a>)}
-              </p>
-            )}
+            {ticketsLive ? <OnSale /> : ticketsEnded ? <SalesEnded /> : <OnSaleSoon />}
+            <PolicyLinks />
           </div>
         </div>
       </div>

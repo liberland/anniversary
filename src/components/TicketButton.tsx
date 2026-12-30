@@ -13,10 +13,11 @@ type Props = { className?: string; ticketTypeId?: string; children: ReactNode; l
  */
 export function TicketButton({ className = 'btn btn-primary', ticketTypeId, children, label }: Props) {
   const embedded = ticketsLive && ticketing.checkoutMode === 'embedded';
-  const s = useLumaCheckout(embedded);
+  const checkout = useLumaCheckout(embedded);
   if (!ticketsLive) return <a className={className} href="#tickets" aria-label={label}>{children}</a>;
-  if (!embedded || s === 'failed')
+  if (!embedded || checkout === 'failed')
     return <a className={className} href={ticketing.eventUrl!} target="_blank" rel="noopener" aria-label={label}>{children}<NewTab /></a>;
+  // Luma's script finds the button by these attributes and handles the click. The href is for the case it does not.
   return (
     <a
       className={className}

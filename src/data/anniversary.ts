@@ -109,6 +109,7 @@ export const event = {
   year: 2027,
   number: 12,
   numeral: 'XII',
+  /** Not used at the moment: the line in the hero is written in src/components/Hero.tsx. */
   tagline: 'Twelve Years of Freedom, Community & the Future.',
 
   /** The historical founding — a separate fact from the event dates. */
@@ -122,6 +123,7 @@ export const event = {
     end: '2027-04-12',
     /** 'provisional' shows "Provisional dates" tags everywhere and withholds Event structured data. Set 'confirmed' only on written confirmation. */
     status: 'provisional' as 'provisional' | 'confirmed',
+    /** Not used at the moment. */
     statusNote: 'Provisional — pending final organizer confirmation',
   },
 
@@ -132,6 +134,7 @@ export const event = {
     city: 'Apatin',
     country: 'Serbia',
     countryCode: 'RS',
+    /** Not used at the moment. */
     region: 'Vojvodina, northwestern Serbia',
     url: 'https://ark.ll.land/',
     mapsUrl: 'https://www.google.com/maps/search/?api=1&query=Ark+Village+Mirni+Dunav+3+25260+Apatin+Serbia',
@@ -153,6 +156,7 @@ export const event = {
    Nothing here is copied from the 2026 agenda. Times are null ("Time TBC").
    ========================================================================== */
 
+/** A session that is only proposed: no time, place or speaker yet. */
 const tbc = (title: string, description: string): Session => ({
   title, description, start: null, end: null, location: null, speakerIds: [], status: 'proposed',
 });
@@ -231,6 +235,7 @@ export const gala = {
    ========================================================================== */
 
 const LL = 'Free Republic of Liberland';
+/** A square portrait, cleared for publishing. */
 const portrait = (file: string, name: string, credit: string, source: string): Photo => ({
   file, width: 400, height: 400, widths: [200, 400], alt: `Portrait of ${name}`, credit, source, cleared: true,
 });
@@ -254,9 +259,8 @@ export const people: Person[] = [
 
 /* ==========================================================================
    7 · PHOTOGRAPHS — one entry per slot in the design.
-   `file` points at photographs identified on ark.ll.land (© Ark Village).
-   They are NOT published until `cleared: true`. See ASSETS.md for the
-   workflow and scripts/photos.py for the sources.
+   `file` is the name of the photograph in public/images/. See ASSETS.md for
+   the workflow and scripts/photos.py for the sources.
    ========================================================================== */
 
 const FORUM = 'https://forum.liberland.org/t/liberland-honors-its-brightest-stars-with-the-order-of-merit-at-its-11th-anniversary/1411';
@@ -264,6 +268,7 @@ const DOCS = 'https://raw.githubusercontent.com/liberland/docs/master/media/';
 const A26 = `${LL}, 11th anniversary report`;
 const PRESS = `${LL} press kit`;
 const ARK = 'Ark Village (ark.ll.land)';
+/** A photograph cleared for publishing: file name, size of the largest version, available widths, and the rest. */
 const f = (file: string, width: number, height: number, widths: number[], rest: Omit<Photo, 'file' | 'width' | 'height' | 'widths' | 'cleared'>): Photo =>
   ({ file, width, height, widths, cleared: true, ...rest });
 

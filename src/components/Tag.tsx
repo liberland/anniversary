@@ -5,11 +5,14 @@ export function Pill({ children, prov, ok }: { children: ReactNode; prov?: boole
   return <span className={`pill${prov ? ' pill-prov' : ''}${ok ? ' pill-ok' : ''}`}>{children}</span>;
 }
 
-export const Arrow = ({ c = '→' }: { c?: string }) => <span className="arrow" aria-hidden="true">{c}</span>;
+/** A decorative arrow. ↗ is for links that leave the site. */
+export const Arrow = ({ c: character = '→' }: { c?: string }) => <span className="arrow" aria-hidden="true">{character}</span>;
+/** Tells screen readers what the ↗ tells the eyes. */
 export const NewTab = () => <span className="vh"> (opens in a new tab)</span>;
 
 /** Renders text with any e-mail address turned into a mailto link. */
 export function Linkify({ text }: { text: string }) {
-  const parts = text.split(/([^\s@]+@[^\s@]+\.[a-z]{2,})/i);
-  return <>{parts.map((p, i) => (i % 2 ? <a key={i} href={`mailto:${p}`}>{p}</a> : p))}</>;
+  // Splitting by a pattern in brackets keeps the addresses: text, address, text, address, …
+  const pieces = text.split(/([^\s@]+@[^\s@]+\.[a-z]{2,})/i);
+  return <>{pieces.map((piece, i) => (i % 2 ? <a key={i} href={`mailto:${piece}`}>{piece}</a> : piece))}</>;
 }

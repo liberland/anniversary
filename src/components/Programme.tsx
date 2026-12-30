@@ -1,47 +1,72 @@
 import { useRef, useState, type KeyboardEvent } from 'react';
 import { event, people, programme, type Session } from '../data/anniversary';
 import { parts, short } from '../lib/dates';
-import { anniversaryDay, anniversaryDayLong, dateRange, datesConfirmed, foundingLong } from '../lib/event';
-import { visibleDays } from '../lib/event';
+import { anniversaryDay, anniversaryDayLong, dateRange, datesConfirmed, foundingLong, visibleDays } from '../lib/event';
 import { Pill } from './Tag';
 
-function time(s: Session) {
-  if (!s.start) return 'Time TBC';
-  return s.end ? `${s.start}–${s.end}` : s.start;
+/** "14:00–15:30", "14:00", or "Time TBC" while no time is set. */
+function sessionTime({ start, end }: Session) {
+  if (!start) return 'Time TBC';
+  return end ? `${start}–${end}` : start;
 }
 
-function meta(s: Session) {
-  const names = s.speakerIds
-    .map((id) => people.find((p) => p.id === id))
-    .filter((p) => p && p.status === 'speaker')
-    .map((p) => p!.name);
-  return [s.location, names.join(', ')].filter(Boolean).join(' · ');
+/** "Main hall · Name, Name", whatever of it is known. Only confirmed speakers are named. */
+function sessionDetails({ location, speakerIds }: Session) {
+  const names = speakerIds
+    .map((id) => people.find((person) => person.id === id))
+    .filter((person) => person?.status === 'speaker')
+    .map((person) => person!.name);
+  return [location, names.join(', ')].filter(Boolean).join(' · ');
 }
 
-/** D · The programme — accessible tabs (roving tabindex; arrows, Home, End). */
+/** Where the event lies relative to the founding anniversary, for the note under the programme. */
+function relationToAnniversary() {
+  if (anniversaryDay > event.dates.end) return 'in the days before it';
+  if (anniversaryDay < event.dates.start) return 'in the days after it';
+  return 'around it';
+}
+
+function SessionRow({ session }: { session: Session }) {
+  const details = sessionDetails(session);
+  return (
+    <li>
+      <span className="s-time">{sessionTime(session)}</span>
+      <span className="s-title">
+        {session.title}
+        {session.description && <span className="s-desc">{session.description}</span>}
+        {details && <span className="s-meta">{details}</span>}
+      </span>
+      {session.status === 'confirmed' ? <Pill ok>Confirmed</Pill> : <Pill prov>Provisional</Pill>}
+    </li>
+  );
+}
+
+/**
+ * 5 · The programme — a tab for each day and one panel with the schedule.
+ *
+ * Works from the keyboard as screen readers expect of tabs: only the open tab can be reached with Tab ("roving
+ * tabindex"), and the arrows, Home and End move between the tabs.
+ */
 export function Programme() {
-  const [cur, setCur] = useState(programme.initialDay);
+  const [current, setCurrent] = useState(programme.initialDay);
   const tabs = useRef<(HTMLButtonElement | null)[]>([]);
-  const day = visibleDays[cur];
-  const n = visibleDays.length;
+  const day = visibleDays[current];
+  const count = visibleDays.length;
 
-  const go = (i: number) => {
-    const next = (i + n) % n;
-    setCur(next);
+  const goTo = (index: number) => {
+    const next = (index + count) % count; // past the last tab comes the first one, and the other way round
+    setCurrent(next);
     tabs.current[next]?.focus();
   };
-  const onKey = (e: KeyboardEvent) => {
-    const k = e.key;
-    if (k === 'ArrowRight' || k === 'ArrowDown') go(cur + 1);
-    else if (k === 'ArrowLeft' || k === 'ArrowUp') go(cur - 1);
-    else if (k === 'Home') go(0);
-    else if (k === 'End') go(n - 1);
+  const onKey = (keyEvent: KeyboardEvent) => {
+    const { key } = keyEvent;
+    if (key === 'ArrowRight' || key === 'ArrowDown') goTo(current + 1);
+    else if (key === 'ArrowLeft' || key === 'ArrowUp') goTo(current - 1);
+    else if (key === 'Home') goTo(0);
+    else if (key === 'End') goTo(count - 1);
     else return;
-    e.preventDefault();
+    keyEvent.preventDefault(); // the page must not scroll as well
   };
-
-  const end = event.dates.end;
-  const relation = anniversaryDay > end ? 'in the days before it' : anniversaryDay < event.dates.start ? 'in the days after it' : 'around it';
 
   return (
     <section id="programme" className="sec" aria-labelledby="prog-title">
@@ -57,55 +82,43 @@ export function Programme() {
           </div>
         </div>
         <div className="days" role="tablist" aria-label="Programme days" onKeyDown={onKey}>
-          {visibleDays.map((d, i) => {
-            const p = parts(d.date);
+          {visibleDays.map(({ date, title }, i) => {
+            const { weekday, day: dayNumber, month } = parts(date);
             return (
               <button
-                key={d.date}
-                ref={(el) => { tabs.current[i] = el; }}
+                key={date}
+                ref={(button) => { tabs.current[i] = button; }}
                 type="button"
                 role="tab"
                 id={`day-tab-${i}`}
                 aria-controls="day-panel"
-                aria-selected={i === cur}
-                tabIndex={i === cur ? 0 : -1}
-                className={i === cur ? 'day on' : 'day'}
-                onClick={() => setCur(i)}
+                aria-selected={i === current}
+                tabIndex={i === current ? 0 : -1}
+                className={i === current ? 'day on' : 'day'}
+                onClick={() => setCurrent(i)}
               >
-                <span className="day-d">{p.weekday.slice(0, 3)} {p.d} {p.month.slice(0, 3)}</span>
-                <span className="day-t">{d.title}</span>
+                <span className="day-d">{weekday.slice(0, 3)} {dayNumber} {month.slice(0, 3)}</span>
+                <span className="day-t">{title}</span>
               </button>
             );
           })}
         </div>
-        <div key={cur} id="day-panel" className="day-panel fade-in" role="tabpanel" aria-labelledby={`day-tab-${cur}`} tabIndex={0}>
+        {/* The key makes React build a new panel for each day, which starts the fade-in again. */}
+        <div key={current} id="day-panel" className="day-panel fade-in" role="tabpanel" aria-labelledby={`day-tab-${current}`} tabIndex={0}>
           <div className="panel-head">
             <h3 className="h3">{day.title}</h3>
             <span className="eyebrow">{short(day.date)}{datesConfirmed ? '' : ' · Provisional'}</span>
           </div>
           <p className="body">{day.lead}</p>
           <ul className="sessions">
-            {day.sessions.map((s) => {
-              const m = meta(s);
-              return (
-                <li key={s.title}>
-                  <span className="s-time">{time(s)}</span>
-                  <span className="s-title">
-                    {s.title}
-                    {s.description && <span className="s-desc">{s.description}</span>}
-                    {m && <span className="s-meta">{m}</span>}
-                  </span>
-                  {s.status === 'confirmed' ? <Pill ok>Confirmed</Pill> : <Pill prov>Provisional</Pill>}
-                </li>
-              );
-            })}
+            {day.sessions.map((session) => <SessionRow key={session.title} session={session} />)}
           </ul>
         </div>
         <p className="prog-foot rv">
           <strong>{short(anniversaryDay)}</strong>
           <span>
             The founding anniversary itself falls on {anniversaryDayLong}, twelve years after the proclamation of {foundingLong}.
-            The anniversary gathering takes place {relation}.
+            The anniversary gathering takes place {relationToAnniversary()}.
           </span>
         </p>
       </div>

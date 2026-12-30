@@ -1,7 +1,6 @@
 import shield from '../assets/shield-160.webp';
-import { photos, site } from '../data/anniversary';
+import { event, photos, site } from '../data/anniversary';
 import { dateRange, datesConfirmed, foundingLong } from '../lib/event';
-import { event } from '../data/anniversary';
 import { Confetti } from './Confetti';
 import { Img } from './Photo';
 import { Seal } from './Seal';
@@ -9,7 +8,10 @@ import { Arrow } from './Tag';
 import { TicketButton } from './TicketButton';
 import { ticketing, ticketsLive } from '../config/ticketing';
 
-/** A · The hero — black and flag-gold, the Ark Village lodge in a gilded arch, a giant XII and a burst of confetti. */
+/**
+ * 1 · The hero — black and flag-gold, the Ark Village lodge in a gilded arch with the XII seal and a burst of confetti.
+ * The classes a1–a6 set the order in which the lines of text appear.
+ */
 export function Hero() {
   return (
     <section className="hero" aria-labelledby="hero-title">
@@ -32,6 +34,7 @@ export function Hero() {
           </dl>
           {!datesConfirmed && <p className="hero-note a5">Provisional dates — subject to confirmation</p>}
           <div className="hero-cta a6">
+            {/* The gold button is always something the visitor can do now: buy, or read on while there is nothing to buy. */}
             {ticketsLive ? (
               <>
                 <TicketButton className="btn btn-gold btn-lg">Get tickets <Arrow /></TicketButton>

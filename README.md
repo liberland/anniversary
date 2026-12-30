@@ -9,7 +9,7 @@ Mirni Dunav 3, 25260 Apatin, Serbia**. Address: **https://anniversary.ll.land/**
   `src/styles/anniversary.css` (breakpoints ≤1100px and ≤640px).
 - **Motion:** a one-time gold confetti burst over the hero (`Confetti.tsx`), the Ark Village lodge in a gilded arch
   with a slowly circling gold border and Ken Burns zoom, twinkling glints, a gold ticker (`Ticker.tsx`), numbers that
-  count up (`CountUp.tsx`), scroll reveals for text and photographs (`App.tsx`), a sparkling gala section and sheen on
+  count up (`CountUp.tsx`), scroll reveals for text and photographs (`src/lib/reveal.ts`), a sparkling gala section and sheen on
   the buttons. All of it is decorative and is switched off with `prefers-reduced-motion` or `site.motion: false`.
 - **Stack:** Vite + React 18 + TypeScript, prerendered to static HTML and hydrated. No forms, no analytics,
   no cookies, no third-party requests. Fonts are self-hosted.
@@ -37,6 +37,75 @@ Mirni Dunav 3, 25260 Apatin, Serbia**. Address: **https://anniversary.ll.land/**
 10. **Practical information:** address, directions, the Serbia/Gornja Siga notice, accommodation, travel and the FAQ.
 11. **Final invitation:** the flag-on-the-beach photograph with the second ticket call-to-action.
 12. **Footer:** with photo credits.
+
+## How the site works
+
+One page is built into plain HTML from a file of facts, and React then brings it to life in the browser.
+
+**In:** `src/data/anniversary.ts` (dates, programme, people, photographs, texts), `src/config/ticketing.ts` (ticket sales),
+the photographs in `public/images/`.
+**Out:** `dist/`, a static site: one `index.html`, one style sheet, one script, fonts and photographs.
+
+```text
+npm run build
+|
++-- 1. CHECK THE DATA                       [vite.config.ts → src/lib/validate.ts: validate]
+|      event dates                          [checkEventDates]
+|      programme, each session              [checkProgramme, checkSession]
+|      people, photographs, address         [checkPeople, checkPhotos, checkSite]
+|      tickets                              [src/config/ticketing-logic.ts: checkTicketing]
+|      IF anything is wrong?
+|         yes -> stop and list everything that has to be corrected
+|
++-- 2. DESCRIBE THE PAGE                    [src/lib/head.ts: headTags]
+|      title, search engines, link previews [metaTags]
+|      page and venue as structured data    [webPage]
+|      IF the dates are confirmed?
+|         yes -> add the event as well      [anniversaryEvent, ticketOffers]
+|
++-- 3. WORK OUT THE WORDING                 [src/lib/event.ts, src/lib/dates.ts]
+|      "9–12 April 2027", weekdays, "· provisional", sessions that are not cancelled
+|
++-- 4. DECIDE ABOUT TICKETS                 [src/config/ticketing-logic.ts: derive]
+|      on sale, with a Luma event and every approval? -> ticketsLive
+|      sold out or closed, with an event page?        -> ticketsEnded
+|      otherwise                                      -> "Tickets on sale soon"
+|
++-- 5. RENDER THE PAGE                      [scripts/prerender.mjs → src/App.tsx]
+       the bar at the top                   [Nav]
+       the sections, in the order below     [Hero, Ticker, About, Tickets, …, Register]
+       for each photograph:                 [src/lib/photo.ts: resolve, Photo.tsx]
+          IF cleared? yes -> show it   no -> leave it out, without an empty frame
+       the footer                           [Footer]
+
+IN THE BROWSER                              [src/main.tsx]
+|
++-- the page is already there; React takes over the same HTML
++-- IF motion is allowed?                   [src/lib/motion.ts: motionOK]
+|      confetti once, numbers count up, sections fade in   [Confetti, CountUp, useScrollReveal]
++-- the visitor
+|      opens the menu                       [Nav]
+|      picks a day                          [Programme]
+|      filters people                       [People, only with more than one status in use]
+|      opens a question                     [Visit]
++-- IF ticketsLive?
+       load Luma's checkout script once     [src/lib/luma.ts: useLumaCheckout]
+       show the bar at the bottom on phones [StickyTickets]
+       a click on any ticket button         [TicketButton]
+          script works?  yes -> Luma's checkout over the page
+                         no  -> the event page on Luma
+```
+
+**Decisions**
+
+- **Provisional until confirmed.** Dates, sessions and people each have a status, and the cautious wording is the
+  default. A date that is only planned is never published to search engines as an event.
+- **The build refuses instead of guessing.** Whoever edits the data gets a list of what to correct, and the version
+  online stays as it was.
+- **One place decides about tickets.** Buttons never look at the configuration themselves, they use `ticketsLive` and
+  `ticketsEnded`, so the page cannot offer tickets in one section and "soon" in another.
+- **The HTML is complete before any script runs.** The page can be read without JavaScript, and motion only adds to it.
+- **Dates are counted in UTC,** so the weekday is the same for every visitor.
 
 ## Everything editable is in `src/data/anniversary.ts`
 
@@ -108,7 +177,7 @@ node scripts/og-image.mjs   # regenerate public/og-image.jpg after changing date
 ## Motion
 
 - The XII seal's text ring turns once per 240 s.
-- Scroll reveals use a CSS-only `animation-timeline: view()`.
+- Text and photographs fade in once, when they are scrolled into view (`src/lib/reveal.ts`).
 - The programme panel and FAQ answers fade in.
 
 All of it stops under `prefers-reduced-motion` or with `site.motion: false`. There is no audio.
