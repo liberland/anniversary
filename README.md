@@ -123,7 +123,7 @@ stops with a plain-English message (`src/lib/validate.ts`).
 | Add a person | Add an entry to `people`. With `portrait: null` the person is shown as a typographic profile (never an empty frame) |
 | Open ticket sales | `src/config/ticketing.ts`: the 2027 Luma event, ticket types, seller, policy links and approvals. See [TICKETING.md](TICKETING.md) |
 | Add or swap a photograph | Add its source to `scripts/photos.py`, run `python3 scripts/photos.py --publish <name>`, then reference it in `photos` (see [ASSETS.md](ASSETS.md)) |
-| Withdraw a photograph | Set its `cleared: false`. It disappears and the layout closes up around it |
+| Withdraw a photograph | Add `cleared: false` to its entry in `photos`, or set `portrait: null` for a person. It disappears and the layout closes up around it. Delete its files from `public/images/` as well, otherwise they can still be opened at their own address |
 | Allow search indexing | `site.indexable: true` (at launch) |
 
 The historical founding date (`event.founding.date`, 13 April 2015) is a separate fact from the event dates, and
@@ -189,13 +189,14 @@ GitHub runs the unit tests and the type check on every pull request and every pu
 | `unit-tests/ticketing.test.mjs` | Tickets are sold only with every approval, policy and a Luma event that is not the one of 2026. Prices |
 | `unit-tests/head.test.mjs` | Search engines and link previews: no event with provisional dates, no speaker who has not confirmed, safe characters |
 | `unit-tests/page.test.mjs` | The page before the sale, during it, sold out, confirmed and without photographs. Links, ids, programme, people, photo credits |
+| `unit-tests/photos.test.mjs` | A photograph can be withdrawn as described above, and `scripts/photos.py` finds the ones that are shown |
 
 `unit-tests/load-site.mjs` is the helper that loads the site with changed data; its header shows how to use it. Each test
 sets the facts it depends on, so **editing `anniversary.ts` or `ticketing.ts` does not break the tests**, unless the new
 data is wrong.
 
 **Not covered by the unit tests:** clicking, scrolling, motion and Luma's script (the browser tests do that), how the page
-looks, `scripts/photos.py` and `scripts/og-image.mjs`, and whether the facts are true.
+looks, downloading and resizing in `scripts/photos.py`, `scripts/og-image.mjs`, and whether the facts are true.
 
 ### Browser tests
 
@@ -203,7 +204,7 @@ looks, `scripts/photos.py` and `scripts/og-image.mjs`, and whether the facts are
 - **Layout:** no horizontal overflow from 320 to 2560 px, the hero title fits, and controls are large enough.
 - **Mobile menu:** it opens, Escape closes it, focus returns, and choosing a link closes it.
 - **Structure:** one `h1`, no skipped heading levels, labelled sections, every anchor has a target, every image has `alt` and loads, and `noopener` on external links.
-- **Network:** no console errors, no failed requests, no third-party requests.
+- **Network:** no console errors, no failed requests, no third-party requests, the hero photograph downloaded only once.
 - **Keyboard:** programme tabs (arrows, Home, End, roving tabindex), the FAQ accordion, faces filter chips, the skip link, and the yellow focus ring.
 - **Reduced motion:** every animation stops.
 - **Content integrity:** founding 13 April 2015 versus event 9–12 April 2027, Tuesday 13 April 2027, the address, the Serbia/Gornja Siga notice, "Tickets on sale soon" with no checkout widget or Luma script, no prices, scarcity or forms, nobody marked as a confirmed speaker or guest, no `Event` structured data while dates are provisional, and the venue in `RS`.

@@ -268,8 +268,9 @@ const DOCS = 'https://raw.githubusercontent.com/liberland/docs/master/media/';
 const A26 = `${LL}, 11th anniversary report`;
 const PRESS = `${LL} press kit`;
 const ARK = 'Ark Village (ark.ll.land)';
-/** A photograph cleared for publishing: file name, size of the largest version, available widths, and the rest. */
-const f = (file: string, width: number, height: number, widths: number[], rest: Omit<Photo, 'file' | 'width' | 'height' | 'widths' | 'cleared'>): Photo =>
+/** A photograph: file name, size of the largest version, available widths, and the rest. Cleared for publishing unless
+    the rest says `cleared: false`, which takes the photograph off the page. */
+const f = (file: string, width: number, height: number, widths: number[], rest: Omit<Photo, 'file' | 'width' | 'height' | 'widths' | 'cleared'> & { cleared?: boolean }): Photo =>
   ({ file, width, height, widths, cleared: true, ...rest });
 
 export const photos = {

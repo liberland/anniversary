@@ -1,11 +1,11 @@
 """
 Builds every photograph used by the page from its documented source.
 
-    python3 scripts/photos.py --publish --cleared # every photo marked `cleared: true` in src/data/anniversary.ts → public/images/
+    python3 scripts/photos.py --publish --cleared # every photo shown on the page → public/images/
     python3 scripts/photos.py --publish NAME ...  # named photos → public/images/ (published)
     python3 scripts/photos.py NAME ...            # → public/_reference/ (local review only, git-ignored)
 
-Then set `cleared: true` for the photo in src/data/anniversary.ts and rebuild.
+Then add the photo to src/data/anniversary.ts and rebuild. `cleared: false` there keeps it off the page.
 
 Raw downloads are cached in scripts/.cache/ (git-ignored). Each photograph is resized (never
 upscaled beyond the source unless the slot needs it), optionally cropped, and written as WebP at the
@@ -102,11 +102,23 @@ def build(name, out_dir):
 
 
 def cleared_in_config():
-    """Names whose photo entry says `cleared: true` in src/data/anniversary.ts (simple text scan)."""
+    """Names of the photos that src/data/anniversary.ts shows on the page (simple text scan).
+
+    The entries there are written with two helpers, f('name', …) and portrait('name', …), and are cleared
+    unless they say `cleared: false`. unit-tests/photos.test.mjs compares the result with the real data.
+    """
     src = open(os.path.join(ROOT, "src", "data", "anniversary.ts"), encoding="utf-8").read()
+    src = re.sub(r"/\*.*?\*/", "", src, flags=re.S)  # the comments there explain `cleared: false` as well
     names = []
-    for m in re.finditer(r"file:\s*'([^']+)'[^}]*?cleared:\s*true", src, re.S):
-        names.append(m.group(1))
+    entries = list(re.finditer(r"\b(?:f|portrait)\(\s*'([^']+)'", src))
+    for i, entry in enumerate(entries):
+        # An entry reaches to the next one, so it may be written on several lines.
+        end = entries[i + 1].start() if i + 1 < len(entries) else len(src)
+        if not re.search(r"\bcleared:\s*false", src[entry.end():end]):
+            names.append(entry.group(1))
+    if not names:
+        # Never finish quietly without doing anything: the data are written differently than expected above.
+        sys.exit("no photographs found in src/data/anniversary.ts")
     return names
 
 
@@ -114,7 +126,7 @@ def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("names", nargs="*", help="photo names (default: all)")
     ap.add_argument("--publish", action="store_true", help="write to public/images/ (published) instead of public/_reference/")
-    ap.add_argument("--cleared", action="store_true", help="with --publish: every photo marked cleared in anniversary.ts")
+    ap.add_argument("--cleared", action="store_true", help="with --publish: every photo of anniversary.ts except those with cleared: false")
     a = ap.parse_args()
     names = a.names or (cleared_in_config() if a.cleared else list(PHOTOS))
     unknown = [n for n in names if n not in PHOTOS]

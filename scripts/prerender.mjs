@@ -27,12 +27,14 @@ const links = critical
   .map((pattern) => assets.find((name) => pattern.test(name)))
   .filter(Boolean)
   .map((name) => `<link rel="preload" href="${base}assets/${name}" as="font" type="font/woff2" crossorigin>`);
-// The hero photograph, if there is one (none when it is not cleared).
+// The hero photograph, if there is one (none when it is not cleared). The preload has to say the same sizes as the
+// <img> itself: with any other, the browser picks another file and downloads the photograph twice.
 const hero = body.match(/<img class="hero-photo"[^>]*>/)?.[0];
 if (hero) {
   const srcset = hero.match(/srcSet="([^"]+)"|srcset="([^"]+)"/i);
   const src = hero.match(/ src="([^"]+)"/)?.[1];
-  links.push(`<link rel="preload" as="image" href="${src}" imagesrcset="${(srcset?.[1] ?? srcset?.[2] ?? '').replace(/&amp;/g, '&')}" imagesizes="100vw" fetchpriority="high">`);
+  const sizes = hero.match(/ sizes="([^"]+)"/)?.[1];
+  links.push(`<link rel="preload" as="image" href="${src}" imagesrcset="${(srcset?.[1] ?? srcset?.[2] ?? '').replace(/&amp;/g, '&')}" imagesizes="${sizes}" fetchpriority="high">`);
 }
 
 /* ---------- 3. Write the page and clean up ---------- */

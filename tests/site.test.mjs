@@ -80,6 +80,21 @@ try {
 
   check(errors.length === 0, `no console errors (${errors.join(' | ')})`);
   check(bad.length === 0, `no failed requests (${bad.join(', ')})`);
+  // The preload in the head and the <img> must agree on the file, on a wide screen and on a sharp phone.
+  const heroFile = (await page.locator('.hero-photo').getAttribute('src')).replace(/-\d+\.webp$/, '');
+  const heroDownloads = (urls) => [...new Set(urls.filter((r) => r.includes(heroFile)))].map((r) => r.split('/').pop());
+  const wide = heroDownloads(requested);
+  check(wide.length === 1, `1440px: hero photograph downloaded in one size (${wide.join(', ')})`);
+  {
+    const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 3 });
+    const phone = await ctx.newPage();
+    const urls = [];
+    phone.on('request', (r) => urls.push(r.url()));
+    await phone.goto(url, { waitUntil: 'networkidle' });
+    const files = heroDownloads(urls);
+    check(files.length === 1, `390px: hero photograph downloaded in one size (${files.join(', ')})`);
+    await ctx.close();
+  }
   const third = requested.filter((r) => !r.startsWith(url) && !r.startsWith('data:'));
   check(third.length === 0, `no third-party requests (${third.slice(0, 3).join(', ')})`);
 
