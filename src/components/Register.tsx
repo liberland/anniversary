@@ -5,7 +5,7 @@ import { Img } from './Photo';
 import { Arrow } from './Tag';
 import { TicketButton } from './TicketButton';
 
-/** J · Final invitation — the second ticket call-to-action. */
+/** 11 · Final invitation — the second ticket call-to-action. */
 export function Register() {
   return (
     <section id="register" className="sec reg" aria-labelledby="reg-title">

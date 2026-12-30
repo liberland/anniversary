@@ -8,6 +8,7 @@ export function Seal({ className = 'seal' }: { className?: string }) {
   return (
     <div className={className} aria-hidden="true">
       <svg viewBox="0 0 400 400" focusable="false">
+        {/* A circle that the text follows. Not quite closed: an arc cannot end where it started. */}
         <defs><path id="sealpath" d="M200,46 a154,154 0 1,1 -0.01,0" /></defs>
         <circle className="seal-disc" cx="200" cy="200" r="198" />
         <circle className="seal-ring" cx="200" cy="200" r="190" />

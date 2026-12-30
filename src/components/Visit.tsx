@@ -1,13 +1,12 @@
 import { useState } from 'react';
 import { event, faq, visit } from '../data/anniversary';
-import { mailto } from '../lib/event';
+import { mailto, venueHost } from '../lib/event';
 import { Arrow, Linkify, NewTab } from './Tag';
 
-const host = (url: string) => url.replace(/^https?:\/\//, '').replace(/\/$/, '');
-const NEW_TAB = <NewTab />;
 
-/** I · Plan your visit — address, practical information and the travel FAQ. */
+/** 10 · Practical information — address, accommodation, travel and the questions. */
 export function Visit() {
+  // Which question is open; the first one to begin with, -1 for none. Opening one closes the others.
   const [open, setOpen] = useState(0);
   const v = event.venue;
   return (
@@ -19,11 +18,11 @@ export function Visit() {
             <div><dt>Venue</dt><dd>{v.name}</dd></div>
             <div><dt>Address</dt><dd><address>{v.street}<br />{v.postcode} {v.city}<br />{v.country}</address></dd></div>
             <div><dt>Contact</dt><dd><a href={mailto()}>{event.contact.email}</a></dd></div>
-            <div><dt>Venue site</dt><dd><a href={v.url} target="_blank" rel="noopener">{host(v.url)}{NEW_TAB}</a></dd></div>
+            <div><dt>Venue site</dt><dd><a href={v.url} target="_blank" rel="noopener">{venueHost}<NewTab /></a></dd></div>
           </dl>
           <div className="visit-btns">
-            <a className="btn btn-primary" href={v.mapsUrl} target="_blank" rel="noopener">Get directions <Arrow c="↗" />{NEW_TAB}</a>
-            <a className="btn btn-line" href={v.url} target="_blank" rel="noopener">{v.name} website{NEW_TAB}</a>
+            <a className="btn btn-primary" href={v.mapsUrl} target="_blank" rel="noopener">Get directions <Arrow c="↗" /><NewTab /></a>
+            <a className="btn btn-line" href={v.url} target="_blank" rel="noopener">{v.name} website<NewTab /></a>
           </div>
           <p className="notice"><strong>The venue is in {v.country}</strong>{visit.notice}</p>
         </div>
@@ -40,8 +39,8 @@ export function Visit() {
           </div>
           <h3 className="faq-h">Questions</h3>
           <div className="faq">
-            {faq.map((f, i) => (
-              <div key={f.q}>
+            {faq.map((item, i) => (
+              <div key={item.q}>
                 <h4 style={{ margin: 0, font: 'inherit' }}>
                   <button
                     type="button"
@@ -51,12 +50,12 @@ export function Visit() {
                     aria-controls={`faq-a-${i}`}
                     onClick={() => setOpen(open === i ? -1 : i)}
                   >
-                    <span>{f.q}</span>
+                    <span>{item.q}</span>
                     <span className="faq-ic" aria-hidden="true">{open === i ? '−' : '+'}</span>
                   </button>
                 </h4>
                 <p className="faq-a fade-in" id={`faq-a-${i}`} role="region" aria-labelledby={`faq-q-${i}`} hidden={open !== i}>
-                  <Linkify text={f.a} />
+                  <Linkify text={item.a} />
                 </p>
               </div>
             ))}

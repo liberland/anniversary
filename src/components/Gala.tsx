@@ -2,14 +2,15 @@ import { event, gala, photos } from '../data/anniversary';
 import { galaDay, galaWeekday } from '../lib/event';
 import { Figure } from './Photo';
 
-/** G · The anniversary gala — an evening section with photographs of the 2026 ceremony. */
+/** 8 · The anniversary gala — an evening section with photographs of the 2026 ceremony. */
 export function Gala() {
-  const prov = gala.status === 'provisional' || event.dates.status !== 'confirmed';
+  // The gala cannot be more certain than the dates of the whole event.
+  const provisional = gala.status === 'provisional' || event.dates.status !== 'confirmed';
   return (
     <section id="gala" className="sec gala" aria-labelledby="gala-title">
       <div className="wrap gala-grid">
         <div className="rv">
-          <p className="eyebrow">{galaWeekday} evening{prov ? ' · provisional' : ''}</p>
+          <p className="eyebrow">{galaWeekday} evening{provisional ? ' · provisional' : ''}</p>
           <h2 id="gala-title" className="h2">The anniversary gala</h2>
           <p className="body">
             When the conference closes, the anniversary turns ceremonial: formal dress, warm light, recognitions for the
@@ -20,9 +21,9 @@ export function Gala() {
             {event.year} will be announced by the organisers.
           </p>
           <dl className="gala-dl">
-            <div><dt>Date</dt><dd>{galaDay}{prov && <small>Provisional</small>}</dd></div>
-            {gala.details.map((d) => (
-              <div key={d.term}><dt>{d.term}</dt><dd>{d.value}{d.note && <small>{d.note}</small>}</dd></div>
+            <div><dt>Date</dt><dd>{galaDay}{provisional && <small>Provisional</small>}</dd></div>
+            {gala.details.map(({ term, value, note }) => (
+              <div key={term}><dt>{term}</dt><dd>{value}{note && <small>{note}</small>}</dd></div>
             ))}
           </dl>
         </div>

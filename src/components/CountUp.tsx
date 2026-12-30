@@ -1,31 +1,35 @@
 import { useEffect, useRef, useState } from 'react';
 import { motionOK } from '../lib/motion';
 
-/** A number that counts up once when it scrolls into view. Server-rendered with its final value. */
+/**
+ * A number that counts up once when it scrolls into view. Server-rendered with its final value, so it is right
+ * without JavaScript and for search engines. ms is how long the counting takes.
+ */
 export function CountUp({ to, from = 0, ms = 1600 }: { to: number; from?: number; ms?: number }) {
-  const [n, setN] = useState(to);
+  const [shown, setShown] = useState(to);
   const ref = useRef<HTMLSpanElement>(null);
   useEffect(() => {
-    const el = ref.current;
-    if (!el || !motionOK()) return;
-    const r = el.getBoundingClientRect();
-    if (r.top < window.innerHeight && r.bottom > 0) return; // already on screen: keep the final value
-    setN(from);
-    let raf = 0;
-    const io = new IntersectionObserver(([e]) => {
-      if (!e.isIntersecting) return;
-      io.disconnect();
-      const t0 = performance.now();
-      const step = (t: number) => {
-        const p = Math.min(1, (t - t0) / ms);
-        const eased = 1 - Math.pow(1 - p, 3);
-        setN(Math.round(from + (to - from) * eased));
-        if (p < 1) raf = requestAnimationFrame(step);
+    const element = ref.current;
+    if (!element || !motionOK()) return;
+    const box = element.getBoundingClientRect();
+    if (box.top < window.innerHeight && box.bottom > 0) return; // already on screen: keep the final value
+
+    setShown(from);
+    let frame = 0;
+    const observer = new IntersectionObserver(([entry]) => {
+      if (!entry.isIntersecting) return;
+      observer.disconnect();
+      const startedAt = performance.now();
+      const step = (now: number) => {
+        const progress = Math.min(1, (now - startedAt) / ms);
+        const eased = 1 - Math.pow(1 - progress, 3); // fast at first, slowing down towards the final value
+        setShown(Math.round(from + (to - from) * eased));
+        if (progress < 1) frame = requestAnimationFrame(step);
       };
-      raf = requestAnimationFrame(step);
+      frame = requestAnimationFrame(step);
     }, { threshold: 0.6 });
-    io.observe(el);
-    return () => { io.disconnect(); cancelAnimationFrame(raf); };
+    observer.observe(element);
+    return () => { observer.disconnect(); cancelAnimationFrame(frame); };
   }, [to, from, ms]);
-  return <span ref={ref}>{n}</span>;
+  return <span ref={ref}>{shown}</span>;
 }

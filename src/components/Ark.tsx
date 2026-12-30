@@ -1,4 +1,5 @@
 import { event, photos } from '../data/anniversary';
+import { venueHost } from '../lib/event';
 import { Figure } from './Photo';
 import { Arrow, NewTab } from './Tag';
 
@@ -10,9 +11,8 @@ const FACILITIES = [
   'Outdoor cooking',
   'EuroVelo 6 cycle-route checkpoint',
 ];
-const host = (url: string) => url.replace(/^https?:\/\//, '').replace(/\/$/, '');
 
-/** F · Ark Village — a photography-led showcase of the actual venue. */
+/** 7 · Ark Village — a photography-led showcase of the actual venue. */
 export function Ark() {
   const v = event.venue;
   return (
@@ -29,8 +29,8 @@ export function Ark() {
             </p>
           </div>
           <div>
-            <ul className="ark-facts">{FACILITIES.map((f) => <li key={f}>{f}</li>)}</ul>
-            <a className="ark-link tlink" href={v.url} target="_blank" rel="noopener">Explore {host(v.url)} <Arrow c="↗" /><NewTab /></a>
+            <ul className="ark-facts">{FACILITIES.map((facility) => <li key={facility}>{facility}</li>)}</ul>
+            <a className="ark-link tlink" href={v.url} target="_blank" rel="noopener">Explore {venueHost} <Arrow c="↗" /><NewTab /></a>
           </div>
         </div>
         <div className="gallery">
@@ -44,7 +44,7 @@ export function Ark() {
           <div><dt>Venue</dt><dd>{v.name}</dd></div>
           <div><dt>Address</dt><dd>{v.street}, {v.postcode} {v.city}</dd></div>
           <div><dt>Country</dt><dd>{v.country} · on the Danube</dd></div>
-          <div><dt>Website</dt><dd><a href={v.url} target="_blank" rel="noopener">{host(v.url)}<NewTab /></a></dd></div>
+          <div><dt>Website</dt><dd><a href={v.url} target="_blank" rel="noopener">{venueHost}<NewTab /></a></dd></div>
         </dl>
       </div>
     </section>

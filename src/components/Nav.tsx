@@ -2,10 +2,10 @@ import { useEffect, useRef, useState } from 'react';
 import shield from '../assets/shield-64.webp';
 import { event } from '../data/anniversary';
 import { ticketLabel, ticketsLive } from '../config/ticketing';
+import { dateRangeShort, galaWeekday } from '../lib/event';
 import { TicketButton } from './TicketButton';
-import { galaWeekday } from '../lib/event';
-import { range } from '../lib/dates';
 
+/** The row of links on wide screens. */
 const LINKS = [
   ['#experience', 'Celebration'],
   ['#programme', 'Programme'],
@@ -15,33 +15,36 @@ const LINKS = [
   ['#visit', 'Visit'],
 ] as const;
 
+/** The menu on phones and tablets: more links, each with a short note at the end of the line. */
+const MOBILE_LINKS: [href: string, label: string, note: string][] = [
+  ['#about', 'Twelve years', '2015'],
+  ['#experience', 'The celebration', ''],
+  ['#programme', 'Programme', dateRangeShort.replace(/ \d{4}$/, '')], // 9–12 Apr, without the year
+  ['#faces', 'The people', ''],
+  ['#ark', 'Ark Village', event.venue.city],
+  ['#gala', 'The gala', galaWeekday],
+  ['#story', 'History', `2015–${event.year}`],
+  ['#visit', 'Practical information', ''],
+  ['#tickets', 'Tickets', ticketsLive ? 'On sale' : 'Soon'],
+];
+
+/** The bar at the top of the page. The menu opens below 1101px, the breakpoint used in anniversary.css. */
 export function Nav() {
   const [open, setOpen] = useState(false);
-  const btn = useRef<HTMLButtonElement>(null);
-  const days = range(event.dates.start, event.dates.end, 'short').replace(/ \d{4}$/, ''); // 9–12 Apr
-  const MOBILE: [string, string, string][] = [
-    ['#about', 'Twelve years', '2015'],
-    ['#experience', 'The celebration', ''],
-    ['#programme', 'Programme', days],
-    ['#faces', 'The people', ''],
-    ['#ark', 'Ark Village', event.venue.city],
-    ['#gala', 'The gala', galaWeekday],
-    ['#story', 'History', `2015–${event.year}`],
-    ['#visit', 'Practical information', ''],
-    ['#tickets', 'Tickets', ticketsLive ? 'On sale' : 'Soon'],
-  ];
+  const menuButton = useRef<HTMLButtonElement>(null);
 
   useEffect(() => {
     if (!open) return;
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') { setOpen(false); btn.current?.focus(); }
+    // Escape closes the menu and returns the focus to where it came from.
+    const onKey = (keyEvent: KeyboardEvent) => {
+      if (keyEvent.key === 'Escape') { setOpen(false); menuButton.current?.focus(); }
     };
     // Close if the layout grows past the tablet breakpoint while open.
-    const mq = window.matchMedia('(min-width: 1101px)');
-    const onMq = () => mq.matches && setOpen(false);
+    const wideScreen = window.matchMedia('(min-width: 1101px)');
+    const onWidthChange = () => wideScreen.matches && setOpen(false);
     document.addEventListener('keydown', onKey);
-    mq.addEventListener('change', onMq);
-    return () => { document.removeEventListener('keydown', onKey); mq.removeEventListener('change', onMq); };
+    wideScreen.addEventListener('change', onWidthChange);
+    return () => { document.removeEventListener('keydown', onKey); wideScreen.removeEventListener('change', onWidthChange); };
   }, [open]);
 
   return (
@@ -55,10 +58,11 @@ export function Nav() {
         <nav className="nav-links" aria-label="Sections">
           {LINKS.map(([href, label]) => <a key={href} href={href}>{label}</a>)}
         </nav>
+        {/* One for each layout; anniversary.css shows the right one. */}
         <TicketButton className="btn btn-gold nav-tix">{ticketLabel}</TicketButton>
         <TicketButton className="btn btn-gold nav-tix-m">{ticketLabel}</TicketButton>
         <button
-          ref={btn}
+          ref={menuButton}
           className="menu-btn"
           type="button"
           aria-expanded={open}
@@ -69,9 +73,9 @@ export function Nav() {
         </button>
       </div>
       <nav id="mnav" className={open ? 'mnav open' : 'mnav'} aria-label="Sections, mobile">
-        {MOBILE.map(([href, label, code]) => (
+        {MOBILE_LINKS.map(([href, label, note]) => (
           <a key={href} href={href} onClick={() => setOpen(false)}>
-            {label} {code && <span>{code}</span>}
+            {label} {note && <span>{note}</span>}
           </a>
         ))}
       </nav>

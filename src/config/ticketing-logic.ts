@@ -37,62 +37,101 @@ export type TicketingConfig = {
   soon: { title: string; text: string };
 };
 
-/* ---------- derived ---------- */
+/* ---------- what follows from the configuration ---------- */
 
 /** The 2026 event — must never be used as the 2027 checkout destination. */
 export const BLOCKED_EVENTS = { ids: ['evt-QVtqQsnF7dmR7HU'], slugs: ['liberland_anniversary'] };
 
+/** Decides what the page may offer. Everything about tickets on the page follows from these values. */
 export function derive(ticketing: TicketingConfig) {
-const approved = Object.values(ticketing.approvals).every(Boolean);
+  const approved = Object.values(ticketing.approvals).every(Boolean);
 
-/** STATE A: real tickets can be bought. */
-const ticketsLive =
-  ticketing.status === 'onSale' &&
-  approved &&
-  ticketing.provider === 'luma' &&
-  !!ticketing.eventUrl &&
-  !!ticketing.eventId;
+  /** STATE A: real tickets can be bought. */
+  const ticketsLive =
+    ticketing.status === 'onSale' &&
+    approved &&
+    ticketing.provider === 'luma' &&
+    !!ticketing.eventUrl &&
+    !!ticketing.eventId;
 
-/** Sold out / closed, but a real event page exists (waitlist, information). */
-const ticketsEnded = (ticketing.status === 'soldOut' || ticketing.status === 'closed') && !!ticketing.eventUrl;
+  /** Sold out / closed, but a real event page exists (waitlist, information). */
+  const ticketsEnded = (ticketing.status === 'soldOut' || ticketing.status === 'closed') && !!ticketing.eventUrl;
 
-const ticketLabel = ticketsLive ? 'Get tickets' : 'Tickets';
+  const ticketLabel = ticketsLive ? 'Get tickets' : 'Tickets';
 
-/** Build-time checks (run from vite.config.ts): a live state must be complete, genuine and approved. */
-function validateTicketing(): string[] {
-  const t = ticketing;
-  const e: string[] = [];
+  return { approved, ticketsLive, ticketsEnded, ticketLabel, validateTicketing: () => checkTicketing(ticketing) };
+}
+
+/* ---------- build-time checks ----------
+   Called from src/lib/validate.ts: a live state must be complete, genuine and approved. Each check returns a list
+   of problems, empty when all is well. */
+
+function checkTicketing(ticketing: TicketingConfig): string[] {
+  return [
+    ...checkLumaEvent(ticketing),
+    ...checkTicketTypes(ticketing),
+    ...(ticketing.status === 'onSale' ? checkReadyForSale(ticketing) : []),
+    ...checkPolicyLinks(ticketing),
+    ...checkMemberTickets(ticketing),
+  ];
+}
+
+/** The event must be a Luma event, and not last year's. */
+function checkLumaEvent({ status, provider, eventId, eventUrl }: TicketingConfig) {
+  const problems: string[] = [];
   const lumaUrl = /^https:\/\/(luma\.com|lu\.ma)\/[A-Za-z0-9_\-/]+$/;
-  if (!['notConfigured', 'comingSoon', 'onSale', 'soldOut', 'closed'].includes(t.status)) e.push('ticketing.status is not a known value');
-  if (t.eventId && !/^evt-[A-Za-z0-9]+$/.test(t.eventId)) e.push('ticketing.eventId must look like evt-… (copy it from Luma)');
-  if (t.eventUrl && t.provider === 'luma' && !lumaUrl.test(t.eventUrl)) e.push('ticketing.eventUrl must be the https://luma.com/… event page');
-  if (t.eventId && BLOCKED_EVENTS.ids.includes(t.eventId)) e.push('ticketing.eventId is the 2026 anniversary event — create a 2027 event in Luma');
-  if (t.eventUrl && BLOCKED_EVENTS.slugs.some((s) => t.eventUrl!.replace(/\/$/, '').endsWith('/' + s))) e.push('ticketing.eventUrl is the 2026 anniversary page — use the 2027 event');
+  if (!['notConfigured', 'comingSoon', 'onSale', 'soldOut', 'closed'].includes(status)) problems.push('ticketing.status is not a known value');
+  if (eventId && !/^evt-[A-Za-z0-9]+$/.test(eventId)) problems.push('ticketing.eventId must look like evt-… (copy it from Luma)');
+  if (eventUrl && provider === 'luma' && !lumaUrl.test(eventUrl)) problems.push('ticketing.eventUrl must be the https://luma.com/… event page');
+  if (eventId && BLOCKED_EVENTS.ids.includes(eventId)) problems.push('ticketing.eventId is the 2026 anniversary event — create a 2027 event in Luma');
+  if (eventUrl && BLOCKED_EVENTS.slugs.some((slug) => eventUrl.replace(/\/$/, '').endsWith('/' + slug))) problems.push('ticketing.eventUrl is the 2026 anniversary page — use the 2027 event');
+  return problems;
+}
+
+function checkTicketTypes({ ticketTypes, eventId }: TicketingConfig) {
+  const problems: string[] = [];
   const ids = new Set<string>();
-  for (const tt of t.ticketTypes) {
-    if (!/^(ttyp|evtticktyp)-[A-Za-z0-9]+$/.test(tt.id)) e.push(`ticket "${tt.name}": id must be the Luma ticket type ID (ttyp-…)`);
-    if (ids.has(tt.id)) e.push(`ticket "${tt.name}": duplicate id`);
-    ids.add(tt.id);
-    if (tt.price && (!(tt.price.amount >= 0) || !/^[A-Z]{3}$/.test(tt.price.currency))) e.push(`ticket "${tt.name}": price needs an amount and a 3-letter currency (EUR)`);
-    if (!tt.name) e.push('a ticket type has no name');
+  for (const { id, name, price } of ticketTypes) {
+    if (!/^(ttyp|evtticktyp)-[A-Za-z0-9]+$/.test(id)) problems.push(`ticket "${name}": id must be the Luma ticket type ID (ttyp-…)`);
+    if (ids.has(id)) problems.push(`ticket "${name}": duplicate id`);
+    ids.add(id);
+    // "not >= 0" rather than "< 0", so that NaN is refused as well.
+    if (price && (!(price.amount >= 0) || !/^[A-Z]{3}$/.test(price.currency))) problems.push(`ticket "${name}": price needs an amount and a 3-letter currency (EUR)`);
+    if (!name) problems.push('a ticket type has no name');
   }
-  if (t.ticketTypes.length && !t.eventId) e.push('ticket types are listed but ticketing.eventId is empty');
-  if (t.status === 'onSale') {
-    const missing = Object.entries(t.approvals).filter(([, v]) => !v).map(([k]) => k);
-    if (missing.length) e.push(`ticketing.status is 'onSale' but these approvals are not given: ${missing.join(', ')}`);
-    for (const [k, v] of [['eventUrl', t.eventUrl], ['eventId', t.eventId], ['sellerLegalName', t.sellerLegalName], ['termsUrl', t.termsUrl], ['refundPolicyUrl', t.refundPolicyUrl], ['privacyPolicyUrl', t.privacyPolicyUrl]] as const)
-      if (!v) e.push(`ticketing.status is 'onSale' but ticketing.${k} is empty`);
-  }
-  for (const [k, v] of [['termsUrl', t.termsUrl], ['refundPolicyUrl', t.refundPolicyUrl], ['privacyPolicyUrl', t.privacyPolicyUrl]] as const)
-    if (v && !/^https:\/\//.test(v)) e.push(`ticketing.${k} must start with https://`);
-  if (t.ticketTypes.some((x) => /member/i.test(x.name)) && !t.memberTicketsApproved) e.push('a member ticket is listed but memberTicketsApproved is false');
-  return e;
-}
-  return { approved, ticketsLive, ticketsEnded, ticketLabel, validateTicketing };
+  if (ticketTypes.length && !eventId) problems.push('ticket types are listed but ticketing.eventId is empty');
+  return problems;
 }
 
-export function formatPrice(p: TicketType['price']) {
-  if (!p) return 'Free';
-  return new Intl.NumberFormat('en-GB', { style: 'currency', currency: p.currency, minimumFractionDigits: p.amount % 1 ? 2 : 0 }).format(p.amount);
+/** Selling needs every written approval and everything a buyer has to be told. */
+function checkReadyForSale(ticketing: TicketingConfig) {
+  const problems: string[] = [];
+  const missing = Object.entries(ticketing.approvals).filter(([, given]) => !given).map(([name]) => name);
+  if (missing.length) problems.push(`ticketing.status is 'onSale' but these approvals are not given: ${missing.join(', ')}`);
+  for (const field of ['eventUrl', 'eventId', 'sellerLegalName', 'termsUrl', 'refundPolicyUrl', 'privacyPolicyUrl'] as const) {
+    if (!ticketing[field]) problems.push(`ticketing.status is 'onSale' but ticketing.${field} is empty`);
+  }
+  return problems;
 }
 
+function checkPolicyLinks(ticketing: TicketingConfig) {
+  const problems: string[] = [];
+  for (const field of ['termsUrl', 'refundPolicyUrl', 'privacyPolicyUrl'] as const) {
+    const url = ticketing[field];
+    if (url && !/^https:\/\//.test(url)) problems.push(`ticketing.${field} must start with https://`);
+  }
+  return problems;
+}
+
+/** Recognised by the word "member" in the name. */
+function checkMemberTickets({ ticketTypes, memberTicketsApproved }: TicketingConfig) {
+  const listed = ticketTypes.some((type) => /member/i.test(type.name));
+  return listed && !memberTicketsApproved ? ['a member ticket is listed but memberTicketsApproved is false'] : [];
+}
+
+/** "€100", "€250.50" (cents only when there are any), or "Free" without a price. */
+export function formatPrice(price: TicketType['price']) {
+  if (!price) return 'Free';
+  const { amount, currency } = price;
+  return new Intl.NumberFormat('en-GB', { style: 'currency', currency, minimumFractionDigits: amount % 1 ? 2 : 0 }).format(amount);
+}

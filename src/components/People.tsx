@@ -1,16 +1,18 @@
 import { useState } from 'react';
-import { event, people, photos, type ParticipationStatus } from '../data/anniversary';
+import { event, people, photos, type ParticipationStatus, type Person } from '../data/anniversary';
 import { resolve } from '../lib/photo';
 import { Figure, Img } from './Photo';
 import { Pill } from './Tag';
 
+/** The pill under each name. ok outlines a confirmed person, prov marks something provisional. */
 const STATUS: Record<ParticipationStatus, { label: string; ok?: boolean; prov?: boolean }> = {
   speaker: { label: 'Confirmed speaker', ok: true },
   guest: { label: 'Confirmed guest', ok: true },
   featured: { label: 'Featured community figure' },
   pending: { label: 'Participation pending', prov: true },
 };
-type Key = 'all' | ParticipationStatus;
+type Filter = 'all' | ParticipationStatus;
+/** Shown when a filter leaves nobody. */
 const EMPTY: Record<ParticipationStatus, string> = {
   speaker: `No speakers are confirmed for ${event.year} yet.`,
   guest: `No guests are confirmed for ${event.year} yet.`,
@@ -18,14 +20,31 @@ const EMPTY: Record<ParticipationStatus, string> = {
   pending: 'No invitations are currently marked as pending.',
 };
 const sorted = [...people].sort((a, b) => a.order - b.order);
-const used = [...new Set(people.map((p) => p.status))];
 
-/** E · The people — real portraits; a person without a cleared portrait is shown as a typographic profile. */
+// Filter chips only earn their place once more than one participation status is in use.
+const STATUS_ORDER = ['speaker', 'guest', 'featured', 'pending'] as const;
+const usedStatuses = STATUS_ORDER.filter((status) => people.some((person) => person.status === status));
+const chips: Filter[] = usedStatuses.length > 1 ? ['all', ...usedStatuses] : [];
+
+/** One person. Without a cleared portrait it is a typographic profile, never an empty frame. */
+function PersonCard({ person }: { person: Person }) {
+  const hasPortrait = !!resolve(person.portrait);
+  const { label, ok, prov } = STATUS[person.status];
+  return (
+    <article className={hasPortrait ? 'person rv' : 'person no-ph rv'}>
+      {hasPortrait && person.portrait && <div className="person-ph"><Img photo={person.portrait} sizes="176px" /></div>}
+      <h3>{person.name}</h3>
+      <p>{person.role}</p>
+      {person.bio && <p className="bio">{person.bio}</p>}
+      <Pill ok={ok} prov={prov}>{label}</Pill>
+    </article>
+  );
+}
+
+/** 6 · The people — community figures and confirmed participants, then faces from last year. */
 export function People() {
-  const [filter, setFilter] = useState<Key>('all');
-  const shown = sorted.filter((p) => filter === 'all' || p.status === filter);
-  // Filter chips only earn their place once more than one participation status is in use.
-  const chips: Key[] = used.length > 1 ? ['all', ...(['speaker', 'guest', 'featured', 'pending'] as const).filter((k) => used.includes(k))] : [];
+  const [filter, setFilter] = useState<Filter>('all');
+  const shown = sorted.filter((person) => filter === 'all' || person.status === filter);
 
   return (
     <section id="faces" className="sec" aria-labelledby="faces-title">
@@ -39,26 +58,15 @@ export function People() {
         </div>
         {chips.length > 0 && (
           <div className="chips" role="group" aria-label="Filter by participation status">
-            {chips.map((k) => (
-              <button key={k} type="button" className={filter === k ? 'chip on' : 'chip'} aria-pressed={filter === k} aria-controls="people-list" onClick={() => setFilter(k)}>
-                {k === 'all' ? 'All' : STATUS[k].label}
+            {chips.map((chip) => (
+              <button key={chip} type="button" className={filter === chip ? 'chip on' : 'chip'} aria-pressed={filter === chip} aria-controls="people-list" onClick={() => setFilter(chip)}>
+                {chip === 'all' ? 'All' : STATUS[chip].label}
               </button>
             ))}
           </div>
         )}
         <div id="people-list" className="people" aria-live="polite">
-          {shown.map((p) => {
-            const has = !!resolve(p.portrait);
-            return (
-              <article className={has ? 'person rv' : 'person no-ph rv'} key={p.id}>
-                {has && p.portrait && <div className="person-ph"><Img photo={p.portrait} sizes="176px" /></div>}
-                <h3>{p.name}</h3>
-                <p>{p.role}</p>
-                {p.bio && <p className="bio">{p.bio}</p>}
-                <Pill ok={STATUS[p.status].ok} prov={STATUS[p.status].prov}>{STATUS[p.status].label}</Pill>
-              </article>
-            );
-          })}
+          {shown.map((person) => <PersonCard key={person.id} person={person} />)}
           {shown.length === 0 && filter !== 'all' && <p className="empty">{EMPTY[filter]}</p>}
         </div>
         <p className="people-note">

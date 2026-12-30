@@ -3,14 +3,15 @@ import { event, people, photos, site } from '../data/anniversary';
 import { dateRangeShort, foundingShort, mailto } from '../lib/event';
 import { resolve } from '../lib/photo';
 
-/** Credits for every photograph actually shown on the page. */
+/** Credits for every photograph actually shown on the page, each one once. */
 function credits() {
-  const shown = [...Object.values(photos), ...people.map((p) => p.portrait)].filter((p) => p && resolve(p));
-  return [...new Set(shown.map((p) => p!.credit))];
+  const shown = [...Object.values(photos), ...people.map((person) => person.portrait)].filter((photo) => photo && resolve(photo));
+  return [...new Set(shown.map((photo) => photo!.credit))];
 }
 
+/** 12 · The footer — links, contact, the provisional note and the photo credits. */
 export function Footer() {
-  const c = credits();
+  const photoCredits = credits();
   return (
     <footer className="foot">
       <div className="wrap">
@@ -43,7 +44,7 @@ export function Footer() {
           <span>{event.name} {event.year}</span>
           <span>{event.venue.name} · {event.venue.street} · {event.venue.postcode} {event.venue.city} · {event.venue.country}</span>
         </div>
-        {c.length > 0 && <p className="credits">Photographs: {c.join(' · ')}.</p>}
+        {photoCredits.length > 0 && <p className="credits">Photographs: {photoCredits.join(' · ')}.</p>}
       </div>
     </footer>
   );
